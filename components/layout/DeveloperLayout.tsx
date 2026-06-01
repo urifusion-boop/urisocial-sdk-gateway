@@ -37,6 +37,9 @@ export function DeveloperLayout({ children }: { children: React.ReactNode }) {
     if (pathname?.startsWith('/dashboard/playground')) return 'Playground';
     if (pathname?.startsWith('/dashboard/widgets')) return 'Widgets';
     if (pathname?.startsWith('/dashboard/keys')) return 'API Keys';
+    if (pathname?.startsWith('/dashboard/webhooks')) return 'Webhooks';
+    if (pathname?.startsWith('/dashboard/pricing')) return 'Pricing Plans';
+    if (pathname?.startsWith('/dashboard/billing')) return 'Billing & Usage';
     if (pathname?.startsWith('/dashboard/usage')) return 'Usage & Billing';
     if (pathname?.startsWith('/dashboard/team')) return 'Team';
     if (pathname?.startsWith('/dashboard/security')) return 'Security';

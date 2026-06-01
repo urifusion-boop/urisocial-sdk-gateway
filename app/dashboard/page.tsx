@@ -3,21 +3,82 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { BookOpen, Code, Blocks, Key, BarChart3, Sparkles, ArrowRight, Zap } from 'lucide-react';
+import { cookies } from 'next/headers';
 
-export default function DashboardPage() {
+async function getOverviewData() {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get('access_token');
+  const refreshToken = cookieStore.get('refresh_token');
+
+  console.log('🔍 Overview: Access token exists:', !!accessToken);
+
+  if (!accessToken) {
+    console.log('❌ Overview: No access token found');
+    return null;
+  }
+
+  try {
+    // Build cookie header
+    const cookieHeader = `access_token=${accessToken.value}; refresh_token=${refreshToken?.value || ''}`;
+
+    // Fetch keys
+    const keysRes = await fetch('http://localhost:8001/api/v1/keys', {
+      headers: { Cookie: cookieHeader },
+      cache: 'no-store',
+    });
+    const keys = keysRes.ok ? await keysRes.json() : [];
+    console.log('Keys response:', { ok: keysRes.ok, count: Array.isArray(keys) ? keys.length : 0 });
+
+    // Fetch usage
+    const usageRes = await fetch('http://localhost:8001/api/v1/billing/usage', {
+      headers: { Cookie: cookieHeader },
+      cache: 'no-store',
+    });
+    const usageData = usageRes.ok ? await usageRes.json() : null;
+    console.log('Usage response:', { ok: usageRes.ok, data: usageData });
+
+    // Fetch subscription
+    const subRes = await fetch('http://localhost:8001/api/v1/billing/subscription', {
+      headers: { Cookie: cookieHeader },
+      cache: 'no-store',
+    });
+    const subData = subRes.ok ? await subRes.json() : null;
+    console.log('Subscription response:', { ok: subRes.ok, data: subData });
+
+    const result = {
+      keys: Array.isArray(keys) ? keys : [],
+      usage: usageData?.data || usageData?.usage || null,
+      subscription: subData?.data || subData?.subscription || null,
+    };
+    console.log('Final result:', {
+      keysCount: result.keys.length,
+      totalRequests: result.usage?.total_requests,
+      planTier: result.subscription?.plan_tier
+    });
+
+    return result;
+  } catch (error) {
+    console.error('Error fetching overview data:', error);
+    return null;
+  }
+}
+
+export default async function DashboardPage() {
+  const data = await getOverviewData();
+
   const quickLinks = [
+    {
+      title: 'API Keys',
+      description: 'Manage your API keys',
+      icon: Key,
+      href: '/dashboard/keys',
+      color: 'bg-blue-500',
+    },
     {
       title: 'Documentation',
       description: 'Learn how to integrate the SDK',
       icon: BookOpen,
-      href: '/dashboard/docs',
-      color: 'bg-blue-500',
-    },
-    {
-      title: 'API Reference',
-      description: 'Complete API endpoints reference',
-      icon: Code,
-      href: '/dashboard/api',
+      href: '/docs',
       color: 'bg-purple-500',
     },
     {
@@ -28,19 +89,47 @@ export default function DashboardPage() {
       color: 'bg-green-500',
     },
     {
-      title: 'Widgets',
-      description: 'Embeddable UI components',
-      icon: Sparkles,
-      href: '/dashboard/widgets',
+      title: 'Usage & Billing',
+      description: 'Track usage and manage billing',
+      icon: BarChart3,
+      href: '/dashboard/billing',
       color: 'bg-pink-500',
     },
   ];
 
+  // Calculate stats from real data
+  const activeKeys = data?.keys?.filter((k: any) => k.is_active).length || 0;
+  const totalRequests = data?.usage?.total_requests || 0;
+  const includedRequests = data?.usage?.included_requests || 0;
+  const usagePercent = data?.usage?.percentage_used || 0;
+  const planTier = data?.subscription?.plan_tier || 'free';
+  const subscriptionStatus = data?.subscription?.status || 'active';
+
   const stats = [
-    { label: 'API Requests', value: '12,547', change: '+12.3%', icon: Zap },
-    { label: 'Active Keys', value: '3', change: 'Healthy', icon: Key },
-    { label: 'Workspaces', value: '5', change: '+2 this month', icon: Blocks },
-    { label: 'Posts Published', value: '1,234', change: '+45 today', icon: BarChart3 },
+    {
+      label: 'API Requests',
+      value: totalRequests.toLocaleString(),
+      change: includedRequests > 0 ? `${usagePercent.toFixed(1)}% of ${includedRequests.toLocaleString()}` : 'No limit',
+      icon: Zap
+    },
+    {
+      label: 'Active Keys',
+      value: activeKeys > 0 ? activeKeys.toString() : '0',
+      change: activeKeys > 0 ? 'Healthy' : 'Create a key',
+      icon: Key
+    },
+    {
+      label: 'Current Plan',
+      value: planTier.charAt(0).toUpperCase() + planTier.slice(1),
+      change: subscriptionStatus.charAt(0).toUpperCase() + subscriptionStatus.slice(1),
+      icon: Blocks
+    },
+    {
+      label: 'Overage Cost',
+      value: `₦${(data?.usage?.overage_cost_ngn || 0).toLocaleString()}`,
+      change: (data?.usage?.overage_requests ?? 0) > 0 ? `${data?.usage?.overage_requests?.toLocaleString() || 0} extra` : 'No overage',
+      icon: BarChart3
+    },
   ];
 
   return (
@@ -115,7 +204,7 @@ export default function DashboardPage() {
         <CardContent className="pt-0">
           <div className="flex flex-col sm:flex-row gap-2 md:gap-3">
             <Button asChild size="sm" className="text-white shadow-sm" style={{ backgroundColor: '#CD1B78' }}>
-              <Link href="/dashboard/docs">
+              <Link href="/docs">
                 <BookOpen className="w-4 h-4 mr-2" />
                 Read Documentation
               </Link>

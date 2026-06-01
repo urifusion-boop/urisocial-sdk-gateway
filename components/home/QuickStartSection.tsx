@@ -50,7 +50,7 @@ pnpm add @urisocial/sdk`,
       language: 'python',
       label: 'Python',
       code: `# Install the SDK
-pip install urisocial-sdk`,
+pip install urisocial`,
     },
   ];
 
@@ -58,46 +58,76 @@ pip install urisocial-sdk`,
     {
       language: 'typescript',
       label: 'TypeScript',
-      code: `import { URISocialSDK } from '@urisocial/sdk';
+      code: `import { URISocial } from '@urisocial/sdk';
 
 // Initialize the SDK
-const sdk = new URISocialSDK({
+const client = new URISocial({
   apiKey: process.env.URISOCIAL_API_KEY,
   workspaceId: 'your-workspace-id',
 });
 
-// Create a post
-const post = await sdk.posts.create({
-  content: 'Hello from URI Social SDK!',
-  platforms: ['instagram', 'facebook'],
-  scheduleFor: new Date('2026-05-25T10:00:00Z'),
+// Generate content for multiple platforms
+const content = await client.content.generate({
+  seedContent: 'Launch our new product!',
+  platforms: ['instagram', 'facebook', 'twitter'],
+  includeHashtags: true,
 });
 
-console.log('Post created:', post.id);`,
+console.log('Content generated:', content);`,
       filename: 'app.ts',
     },
     {
       language: 'python',
       label: 'Python',
-      code: `from urisocial import URISocialSDK
-from datetime import datetime
+      code: `from urisocial import URISocial
 import os
 
 # Initialize the SDK
-sdk = URISocialSDK(
+client = URISocial(
     api_key=os.getenv('URISOCIAL_API_KEY'),
     workspace_id='your-workspace-id'
 )
 
-# Create a post
-post = sdk.posts.create(
-    content='Hello from URI Social SDK!',
-    platforms=['instagram', 'facebook'],
-    schedule_for=datetime(2026, 5, 25, 10, 0, 0)
+# Generate content for multiple platforms
+content = client.content.generate(
+    seed_content='Launch our new product!',
+    platforms=['instagram', 'facebook', 'twitter'],
+    include_hashtags=True
 )
 
-print(f'Post created: {post.id}')`,
+print(f'Content generated: {content}')`,
       filename: 'app.py',
+    },
+    {
+      language: 'react',
+      label: 'React',
+      code: `import { URISocialProvider, useContentGeneration } from '@urisocial/react';
+
+function App() {
+  return (
+    <URISocialProvider apiKey="your-api-key">
+      <ContentGenerator />
+    </URISocialProvider>
+  );
+}
+
+function ContentGenerator() {
+  const { content, generate, isGenerating } = useContentGeneration();
+
+  const handleGenerate = () => {
+    generate({
+      seedContent: 'Launch our new product!',
+      platforms: ['instagram', 'facebook'],
+    });
+  };
+
+  return (
+    <button onClick={handleGenerate} disabled={isGenerating}>
+      {isGenerating ? 'Generating...' : 'Generate Content'}
+    </button>
+  );
+}`,
+      filename: 'App.tsx',
     },
   ];
 

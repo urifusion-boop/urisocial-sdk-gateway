@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { DeveloperLayout } from '@/components/layout/DeveloperLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,7 +50,7 @@ export default function APIKeysPage() {
   };
 
   return (
-    <DeveloperLayout>
+    
       <div className="max-w-5xl">
         {/* Header */}
         <div className="mb-8">
@@ -239,6 +238,6 @@ export default function APIKeysPage() {
           </CardContent>
         </Card>
       </div>
-    </DeveloperLayout>
+    
   );
 }

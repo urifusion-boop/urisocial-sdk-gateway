@@ -29,24 +29,28 @@ export default function InstallationPage() {
 
   const getVerifyCode = () => {
     if (verifyTab === 'javascript') {
-      return `import { URISocialSDK } from '@urisocial/sdk';
+      return `import { URISocial } from '@urisocial/sdk';
 
-console.log('URI Social SDK version:', URISocialSDK.VERSION);
-// Output: URI Social SDK version: 2.1.0`;
+const client = new URISocial({ apiKey: 'test-key' });
+console.log('URI Social SDK loaded successfully!');
+// Output: URI Social SDK loaded successfully!`;
     }
     if (verifyTab === 'python') {
-      return `import urisocial
+      return `from urisocial import URISocial
 
-print(f'URI Social SDK version: {urisocial.__version__}')
-# Output: URI Social SDK version: 2.1.0`;
+client = URISocial(api_key='test-key')
+print('URI Social SDK loaded successfully!')
+# Output: URI Social SDK loaded successfully!`;
     }
-    return `<?php
-require 'vendor/autoload.php';
+    return `import { URISocialProvider } from '@urisocial/react';
 
-use URISocial\\SDK\\URISocialSDK;
-
-echo 'URI Social SDK version: ' . URISocialSDK::VERSION;
-// Output: URI Social SDK version: 2.1.0`;
+function App() {
+  return (
+    <URISocialProvider apiKey="your-key">
+      <div>URI Social React SDK loaded!</div>
+    </URISocialProvider>
+  );
+}`;
   };
 
   const copyToClipboard = async (text: string, setter: (value: boolean) => void) => {
@@ -64,7 +68,7 @@ echo 'URI Social SDK version: ' . URISocialSDK::VERSION;
         </h1>
         <p className="text-base md:text-lg text-gray-600 mb-6 leading-relaxed">
           Install URI Social SDK in your preferred programming language and environment.
-          Choose from npm, pip, or Composer based on your stack.
+          Choose from TypeScript, Python, or React based on your stack.
         </p>
       </div>
 
@@ -211,27 +215,27 @@ echo 'URI Social SDK version: ' . URISocialSDK::VERSION;
         </Card>
       </div>
 
-      {/* PHP */}
+      {/* React */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-9 h-9 rounded-lg flex items-center justify-center shadow-md" style={{ backgroundColor: '#CD1B78' }}>
             <Package className="w-4 h-4 text-white" />
           </div>
-          <h2 className="text-2xl font-semibold text-gray-900">PHP</h2>
+          <h2 className="text-2xl font-semibold text-gray-900">React</h2>
         </div>
 
         <Card className="!ring-1 !ring-gray-100 bg-white shadow-sm mb-6">
           <CardHeader className="pb-3.5">
-            <CardTitle className="text-xl font-semibold">Composer Installation</CardTitle>
+            <CardTitle className="text-xl font-semibold">React SDK Installation</CardTitle>
             <CardDescription className="text-gray-600 text-[14px] mt-0.5">
-              Install via Composer package manager
+              React hooks and components for URI Social
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-0">
             <Box sx={{ backgroundColor: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', overflow: 'hidden' }}>
               <Box sx={{ p: 3, backgroundColor: '#FAFAFA', position: 'relative', minHeight: '60px' }}>
                 <IconButton
-                  onClick={() => copyToClipboard('composer require urisocial/sdk', setCopiedPhp)}
+                  onClick={() => copyToClipboard('npm install @urisocial/react @urisocial/sdk', setCopiedPhp)}
                   sx={{
                     position: 'absolute',
                     top: 12,
@@ -243,7 +247,7 @@ echo 'URI Social SDK version: ' . URISocialSDK::VERSION;
                   {copiedPhp ? <Check size={18} /> : <Copy size={18} />}
                 </IconButton>
                 <p style={{ margin: 0, fontFamily: 'monospace', fontSize: '14px', color: '#1a1a1a', paddingRight: '40px' }}>
-                  composer require urisocial/sdk
+                  npm install @urisocial/react @urisocial/sdk
                 </p>
               </Box>
             </Box>
@@ -256,10 +260,10 @@ echo 'URI Social SDK version: ' . URISocialSDK::VERSION;
               <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-gray-700 text-[15px] leading-snug mb-2">
-                  <strong>Requirements:</strong> PHP 7.4 or higher
+                  <strong>Requirements:</strong> React 17.0 or higher
                 </p>
                 <p className="text-gray-600 text-[14px] leading-snug">
-                  Requires ext-json and ext-curl extensions
+                  Compatible with React 17, 18, and Next.js
                 </p>
               </div>
             </div>
@@ -290,9 +294,9 @@ echo 'URI Social SDK version: ' . URISocialSDK::VERSION;
                   '& .MuiTabs-indicator': { backgroundColor: '#CD1B78' },
                 }}
               >
-                <Tab label="JavaScript" value="javascript" />
+                <Tab label="TypeScript" value="javascript" />
                 <Tab label="Python" value="python" />
-                <Tab label="PHP" value="php" />
+                <Tab label="React" value="react" />
               </Tabs>
 
               <Box sx={{ p: 3, backgroundColor: '#FAFAFA', position: 'relative' }}>

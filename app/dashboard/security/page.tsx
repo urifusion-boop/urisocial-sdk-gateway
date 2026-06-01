@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { DeveloperLayout } from '@/components/layout/DeveloperLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -96,7 +95,7 @@ export default function SecurityPage() {
   };
 
   return (
-    <DeveloperLayout>
+    
       <div className="space-y-4 md:space-y-6 max-w-3xl">
         {/* Success Alert */}
         {success && (
@@ -256,6 +255,6 @@ export default function SecurityPage() {
           </CardContent>
         </Card>
       </div>
-    </DeveloperLayout>
+    
   );
 }

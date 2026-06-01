@@ -3,21 +3,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
-import { Menu, X, BookOpen, Code, Zap, Package, FileCode, User, Settings, LogOut, Copy, Check, ChevronDown, LayoutDashboard, Shield, Key } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Menu, X, BookOpen, Code, FileCode, Settings, LogOut, Copy, Check, LayoutDashboard, Shield, Key } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { ProfileDropdown } from '@/components/shared/ProfileDropdown';
 import { useAppSelector, useAppDispatch } from '@/lib/store/hooks';
 import { logout as logoutAction } from '@/lib/store/auth-slice';
-import { useRouter } from 'next/navigation';
 
 export function LandingNavbar() {
   const [open, setOpen] = useState(false);
@@ -52,11 +43,9 @@ export function LandingNavbar() {
   }, []);
 
   const mainLinks = [
-    { href: '/docs', label: 'Docs', icon: BookOpen },
-    { href: '/api', label: 'API', icon: Code },
-    { href: '/playground', label: 'Playground', icon: Zap },
-    { href: '/widgets', label: 'Widgets', icon: Package },
-    { href: '/examples', label: 'Examples', icon: FileCode },
+    { href: '/docs', label: 'Documentation', icon: BookOpen },
+    { href: '/docs/api', label: 'API Reference', icon: Code },
+    { href: '/docs/examples', label: 'Examples', icon: FileCode },
   ];
 
   const handleCopyEmail = () => {
@@ -75,8 +64,8 @@ export function LandingNavbar() {
   };
 
   const getDisplayName = () => {
-    if (developer?.first_name && developer?.last_name) {
-      return `${developer.first_name} ${developer.last_name}`;
+    if (developer?.first_name || developer?.last_name) {
+      return `${developer?.first_name || ''} ${developer?.last_name || ''}`.trim();
     }
     return developer?.email?.split('@')[0] || 'User';
   };
@@ -126,82 +115,7 @@ export function LandingNavbar() {
           {/* Right Side Actions */}
           <div className="hidden lg:flex items-center gap-3">
             {!isLoading && developer ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div
-                      className="flex items-center justify-center w-9 h-9 rounded-full text-white font-bold text-sm"
-                      style={{ backgroundColor: '#CD1B78' }}
-                    >
-                      {getInitials()}
-                    </div>
-                    <div className="text-left">
-                      <div className="text-sm font-semibold text-gray-900">{getDisplayName()}</div>
-                      <div className="text-xs text-gray-500">{developer.email}</div>
-                    </div>
-                    <ChevronDown className="w-4 h-4 text-gray-500" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-64 bg-white border border-gray-200 shadow-xl rounded-xl p-2"
-                  sideOffset={8}
-                >
-                  <DropdownMenuLabel className="px-3 py-2.5 bg-gray-50 rounded-lg mb-2">
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-gray-900">{getDisplayName()}</span>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-gray-500 font-normal truncate">{developer.email}</span>
-                        <button
-                          onClick={handleCopyEmail}
-                          className="text-gray-400 hover:text-pink-600 transition-colors flex-shrink-0"
-                        >
-                          {copied ? (
-                            <Check className="w-3 h-3 text-green-600" />
-                          ) : (
-                            <Copy className="w-3 h-3" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="my-2 bg-gray-200" />
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                    <Link href="/dashboard" className="flex items-center px-3 py-2 text-gray-700 font-medium">
-                      <LayoutDashboard className="mr-3 h-4 w-4" />
-                      Dashboard
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                    <Link href="/dashboard/keys" className="flex items-center px-3 py-2 text-gray-700 font-medium">
-                      <Key className="mr-3 h-4 w-4" />
-                      API Keys
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                    <Link href="/dashboard/security" className="flex items-center px-3 py-2 text-gray-700 font-medium">
-                      <Shield className="mr-3 h-4 w-4" />
-                      Security
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                    <Link href="/dashboard/settings" className="flex items-center px-3 py-2 text-gray-700 font-medium">
-                      <Settings className="mr-3 h-4 w-4" />
-                      Settings
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="my-2 bg-gray-200" />
-                  <DropdownMenuItem
-                    onClick={logout}
-                    className="rounded-lg cursor-pointer hover:bg-red-50 transition-colors text-red-600 font-medium"
-                  >
-                    <div className="flex items-center px-3 py-2 w-full">
-                      <LogOut className="mr-3 h-4 w-4" />
-                      Log out
-                    </div>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <ProfileDropdown size="md" showChevron={true} align="end" />
             ) : (
               <>
                 <Link

@@ -20,6 +20,7 @@ import {
   CreditCard,
   Shield,
   LogOut,
+  Webhook,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -73,10 +74,17 @@ const navigation: NavSection[] = [
     ],
   },
   {
+    title: 'Billing & Usage',
+    items: [
+      { title: 'Pricing Plans', href: '/dashboard/pricing', icon: CreditCard },
+      { title: 'Billing & Usage', href: '/dashboard/billing', icon: BarChart3 },
+    ],
+  },
+  {
     title: 'Account & Settings',
     items: [
       { title: 'API Keys', href: '/dashboard/keys', icon: Key },
-      { title: 'Usage & Billing', href: '/dashboard/usage', icon: BarChart3 },
+      { title: 'Webhooks', href: '/dashboard/webhooks', icon: Webhook },
       { title: 'Team', href: '/dashboard/team', icon: Users },
       { title: 'Security', href: '/dashboard/security', icon: Shield },
       { title: 'Settings', href: '/dashboard/settings', icon: Settings },
@@ -116,7 +124,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
-              <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
+              <Link href="/" className="flex items-center gap-2.5 px-2">
                 <Image
                   src="/images/urilogo-nobg.png"
                   alt="URI Social"
@@ -164,7 +172,7 @@ export function AppSidebar() {
                           }
                         `}
                       >
-                        <Link href={item.href} className="flex items-center gap-2.5 w-full">
+                        <Link href={item.href}>
                           <Icon className={`size-4 flex-shrink-0 ${isActive ? 'text-[#CD1B78]' : 'text-gray-500'}`} />
                           <span className="text-sm flex-1">{item.title}</span>
                           {item.badge && (
@@ -193,7 +201,7 @@ export function AppSidebar() {
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="data-[state=open]:bg-pink-50 hover:bg-gray-50 transition-colors rounded-lg h-auto py-2"
+                  className="data-[state=open]:bg-pink-50 hover:bg-gray-50 transition-colors rounded-lg h-auto py-2 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus:ring-0 [&[data-state=open]]:outline-none [&[data-state=open]]:ring-0"
                 >
                   <div
                     className="flex aspect-square size-8 items-center justify-center rounded-lg text-white font-bold text-xs shadow-sm flex-shrink-0"
@@ -214,7 +222,7 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="w-60 bg-white border border-gray-200 shadow-xl rounded-xl p-2"
+                className="w-60 bg-white border border-gray-200 shadow-xl rounded-xl p-2 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus:ring-0 ring-0"
                 side="right"
                 align="end"
                 sideOffset={8}

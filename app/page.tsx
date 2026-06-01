@@ -71,9 +71,20 @@ export default function Home() {
                       <span className="text-purple-400">import</span> <span className="text-blue-400">{'{ URISocial }'}</span> <span className="text-purple-400">from</span> <span className="text-yellow-300">'@urisocial/sdk'</span>
                       <br />
                       <br />
-                      <span className="text-blue-400">const</span> client = <span className="text-purple-400">new</span> <span className="text-yellow-300">URISocial</span>()
+                      <span className="text-blue-400">const</span> client = <span className="text-purple-400">new</span> <span className="text-yellow-300">URISocial</span>({'{'}
                       <br />
-                      <span className="text-purple-400">await</span> client.<span className="text-yellow-300">posts</span>.<span className="text-green-400">create</span>()
+                      <span className="text-gray-500">  </span>apiKey: <span className="text-yellow-300">'your-api-key'</span>
+                      <br />
+                      {'}'})
+                      <br />
+                      <br />
+                      <span className="text-blue-400">const</span> content = <span className="text-purple-400">await</span> client.<span className="text-yellow-300">content</span>.<span className="text-green-400">generate</span>({'{'}
+                      <br />
+                      <span className="text-gray-500">  </span>seedContent: <span className="text-yellow-300">'Launch our new product'</span>,
+                      <br />
+                      <span className="text-gray-500">  </span>platforms: [<span className="text-yellow-300">'instagram'</span>, <span className="text-yellow-300">'facebook'</span>]
+                      <br />
+                      {'}'})
                     </code>
                   </div>
                 </div>

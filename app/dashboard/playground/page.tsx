@@ -1,6 +1,5 @@
 'use client';
 
-import { DeveloperLayout } from '@/components/layout/DeveloperLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -8,8 +7,7 @@ import { Code, Blocks, Sparkles, ArrowRight } from 'lucide-react';
 
 export default function PlaygroundPage() {
   return (
-    <DeveloperLayout>
-      <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
         {/* Coming Soon Card */}
         <Card className="bg-gradient-to-br from-pink-50 to-purple-50 border border-pink-200 shadow-sm">
           <CardHeader className="p-6 text-center">
@@ -32,7 +30,7 @@ export default function PlaygroundPage() {
           <CardContent className="p-6 pt-0">
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild size="sm" variant="outline" className="border-gray-300">
-                <Link href="/dashboard/docs">
+                <Link href="/docs">
                   <Code className="w-4 h-4 mr-2" />
                   Read Documentation
                 </Link>
@@ -93,6 +91,5 @@ export default function PlaygroundPage() {
           })}
         </div>
       </div>
-    </DeveloperLayout>
   );
 }

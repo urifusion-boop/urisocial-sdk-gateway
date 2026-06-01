@@ -1,6 +1,5 @@
 'use client';
 
-import { DeveloperLayout } from '@/components/layout/DeveloperLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -8,7 +7,7 @@ import { Settings, User, Bell, Sliders, Plug } from 'lucide-react';
 
 export default function SettingsPage() {
   return (
-    <DeveloperLayout>
+    
       <div className="space-y-6">
         {/* Coming Soon Card */}
         <Card className="bg-gradient-to-br from-pink-50 to-purple-50 border border-pink-200 shadow-sm">
@@ -32,7 +31,7 @@ export default function SettingsPage() {
           <CardContent className="p-6 pt-0">
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild size="sm" variant="outline" className="border-gray-300">
-                <Link href="/dashboard/docs">
+                <Link href="/docs">
                   <User className="w-4 h-4 mr-2" />
                   View Documentation
                 </Link>
@@ -93,6 +92,6 @@ export default function SettingsPage() {
           })}
         </div>
       </div>
-    </DeveloperLayout>
+    
   );
 }
