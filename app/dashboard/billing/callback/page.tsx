@@ -47,7 +47,8 @@ export default function PaymentCallbackPage() {
       setAttempts(currentAttempt);
 
       try {
-        const res = await fetch("/api/v1/billing/verify-payment", {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
+        const res = await fetch(`${baseUrl}/api/v1/billing/verify-payment`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",

@@ -75,13 +75,15 @@ export default function PricingPage() {
   useEffect(() => {
     (async () => {
       try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
+
         // Fetch plans
-        const res = await fetch("/api/v1/billing/plans");
+        const res = await fetch(`${baseUrl}/api/v1/billing/plans`);
         const data = await res.json();
         if (data.success) setPlans(data.data);
 
         // Fetch current subscription
-        const subRes = await fetch("/api/v1/billing/subscription", {
+        const subRes = await fetch(`${baseUrl}/api/v1/billing/subscription`, {
           credentials: "include"
         });
         const subData = await subRes.json();
@@ -102,7 +104,8 @@ export default function PricingPage() {
     if (tier === "free") return;
     setSel(tier);
     try {
-      const res = await fetch("/api/v1/billing/initialize-payment", {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
+      const res = await fetch(`${baseUrl}/api/v1/billing/initialize-payment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

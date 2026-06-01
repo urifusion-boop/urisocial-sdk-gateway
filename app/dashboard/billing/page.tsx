@@ -104,10 +104,11 @@ export default function BillingPage() {
 
   const fetchData = async () => {
     try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
       const [subRes, usageRes, invoicesRes] = await Promise.all([
-        fetch("/api/v1/billing/subscription", { credentials: "include" }),
-        fetch("/api/v1/billing/usage", { credentials: "include" }),
-        fetch("/api/v1/billing/invoices?limit=10", { credentials: "include" })
+        fetch(`${baseUrl}/api/v1/billing/subscription`, { credentials: "include" }),
+        fetch(`${baseUrl}/api/v1/billing/usage`, { credentials: "include" }),
+        fetch(`${baseUrl}/api/v1/billing/invoices?limit=10`, { credentials: "include" })
       ]);
 
       const [subData, usageData, invoicesData] = await Promise.all([
@@ -136,7 +137,8 @@ export default function BillingPage() {
     if (!confirm("Are you sure you want to cancel your subscription? You'll retain access until the end of your billing period.")) return;
 
     try {
-      const res = await fetch("/api/v1/billing/subscription/cancel", {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
+      const res = await fetch(`${baseUrl}/api/v1/billing/subscription/cancel`, {
         method: "POST",
         credentials: "include"
       });
