@@ -25,7 +25,7 @@ export default function DashboardPage() {
 
         // Fetch all data in parallel
         const [keysRes, usageRes, subRes] = await Promise.all([
-          fetch(`${baseUrl}/api/v1/api-keys`, { credentials: 'include' }),
+          fetch(`${baseUrl}/api/v1/keys`, { credentials: 'include' }),
           fetch(`${baseUrl}/api/v1/billing/usage`, { credentials: 'include' }),
           fetch(`${baseUrl}/api/v1/billing/subscription`, { credentials: 'include' }),
         ]);

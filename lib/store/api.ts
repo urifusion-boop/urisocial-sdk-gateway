@@ -99,12 +99,12 @@ export const apiSlice = createApi({
 
     // API Keys endpoints
     getAPIKeys: builder.query<APIKey[], void>({
-      query: () => '/api/v1/api-keys',
+      query: () => '/api/v1/keys',
       providesTags: ['APIKey'],
     }),
     createAPIKey: builder.mutation<APIKey, CreateAPIKeyRequest>({
       query: (data) => ({
-        url: '/api/v1/api-keys',
+        url: '/api/v1/keys',
         method: 'POST',
         body: data,
       }),
@@ -112,7 +112,7 @@ export const apiSlice = createApi({
     }),
     deleteAPIKey: builder.mutation<void, string>({
       query: (keyId) => ({
-        url: `/api/v1/api-keys/${keyId}`,
+        url: `/api/v1/keys/${keyId}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['APIKey'],
