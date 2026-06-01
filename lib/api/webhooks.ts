@@ -2,7 +2,7 @@
  * API client for Webhooks management
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
 
 // Webhook Events
 export enum WebhookEvent {
