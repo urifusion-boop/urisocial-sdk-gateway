@@ -1,17 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: 'export',
   images: {
     unoptimized: true,
   },
-  async rewrites() {
-    return [
-      {
-        source: '/api/v1/:path*',
-        destination: 'http://localhost:8001/api/v1/:path*',
-      },
-    ];
-  },
+  // Note: This disables server-side features for static export
+  // Authentication will need to be handled client-side only
 };
 
 export default nextConfig;

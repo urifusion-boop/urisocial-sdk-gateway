@@ -1,70 +1,54 @@
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { BookOpen, Code, Blocks, Key, BarChart3, Sparkles, ArrowRight, Zap } from 'lucide-react';
-import { cookies } from 'next/headers';
+import { BookOpen, Code, Blocks, Key, BarChart3, Sparkles, ArrowRight, Zap, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-async function getOverviewData() {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get('access_token');
-  const refreshToken = cookieStore.get('refresh_token');
-
-  console.log('🔍 Overview: Access token exists:', !!accessToken);
-
-  if (!accessToken) {
-    console.log('❌ Overview: No access token found');
-    return null;
-  }
-
-  try {
-    // Build cookie header
-    const cookieHeader = `access_token=${accessToken.value}; refresh_token=${refreshToken?.value || ''}`;
-
-    // Fetch keys
-    const keysRes = await fetch('http://localhost:8001/api/v1/keys', {
-      headers: { Cookie: cookieHeader },
-      cache: 'no-store',
-    });
-    const keys = keysRes.ok ? await keysRes.json() : [];
-    console.log('Keys response:', { ok: keysRes.ok, count: Array.isArray(keys) ? keys.length : 0 });
-
-    // Fetch usage
-    const usageRes = await fetch('http://localhost:8001/api/v1/billing/usage', {
-      headers: { Cookie: cookieHeader },
-      cache: 'no-store',
-    });
-    const usageData = usageRes.ok ? await usageRes.json() : null;
-    console.log('Usage response:', { ok: usageRes.ok, data: usageData });
-
-    // Fetch subscription
-    const subRes = await fetch('http://localhost:8001/api/v1/billing/subscription', {
-      headers: { Cookie: cookieHeader },
-      cache: 'no-store',
-    });
-    const subData = subRes.ok ? await subRes.json() : null;
-    console.log('Subscription response:', { ok: subRes.ok, data: subData });
-
-    const result = {
-      keys: Array.isArray(keys) ? keys : [],
-      usage: usageData?.data || usageData?.usage || null,
-      subscription: subData?.data || subData?.subscription || null,
-    };
-    console.log('Final result:', {
-      keysCount: result.keys.length,
-      totalRequests: result.usage?.total_requests,
-      planTier: result.subscription?.plan_tier
-    });
-
-    return result;
-  } catch (error) {
-    console.error('Error fetching overview data:', error);
-    return null;
-  }
+interface DashboardData {
+  keys: any[];
+  usage: any;
+  subscription: any;
 }
 
-export default async function DashboardPage() {
-  const data = await getOverviewData();
+export default function DashboardPage() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
+
+        // Fetch all data in parallel
+        const [keysRes, usageRes, subRes] = await Promise.all([
+          fetch(`${baseUrl}/api/v1/api-keys`, { credentials: 'include' }),
+          fetch(`${baseUrl}/api/v1/billing/usage`, { credentials: 'include' }),
+          fetch(`${baseUrl}/api/v1/billing/subscription`, { credentials: 'include' }),
+        ]);
+
+        const keys = keysRes.ok ? await keysRes.json() : [];
+        const usage = usageRes.ok ? await usageRes.json() : null;
+        const subscription = subRes.ok ? await subRes.json() : null;
+
+        setData({
+          keys: Array.isArray(keys) ? keys : [],
+          usage: usage?.data || usage?.usage || null,
+          subscription: subscription?.data || subscription?.subscription || null,
+        });
+      } catch (err) {
+        console.error('Error fetching dashboard data:', err);
+        setError('Failed to load dashboard data');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, []);
 
   const quickLinks = [
     {
@@ -96,6 +80,17 @@ export default async function DashboardPage() {
       color: 'bg-pink-500',
     },
   ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-pink-600" />
+          <p className="text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Calculate stats from real data
   const activeKeys = data?.keys?.filter((k: any) => k.is_active).length || 0;
