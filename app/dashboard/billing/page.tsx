@@ -63,7 +63,9 @@ interface SubscriptionData {
   status: string;
   current_period_end: string;
   days_until_renewal: number;
-  base_price_ngn: number;
+  base_price_ngn?: number;
+  base_price_usd?: number;
+  currency?: string;
   monthly_requests: number;
   cancel_at_period_end: boolean;
 }
@@ -276,7 +278,10 @@ export default function BillingPage() {
               <div>
                 <p style={{ fontSize: 11, color: "#999", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.5px" }}>Price</p>
                 <p style={{ fontSize: 24, fontWeight: 800, color: "#111", margin: 0, letterSpacing: "-0.5px" }}>
-                  ₦{sub.base_price_ngn?.toLocaleString() || 0}
+                  {sub.currency === "USD"
+                    ? `$${sub.base_price_usd?.toLocaleString() || 0}`
+                    : `₦${sub.base_price_ngn?.toLocaleString() || 0}`
+                  }
                 </p>
                 <p style={{ fontSize: 11, color: "#999", marginTop: 2 }}>per {sub.billing_interval === "yearly" ? "year" : "month"}</p>
               </div>

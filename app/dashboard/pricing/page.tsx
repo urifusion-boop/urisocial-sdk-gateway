@@ -49,9 +49,9 @@ interface PricingPlan {
   tier: string;
   name: string;
   description: string;
-  pricing: { monthly_ngn: number; yearly_ngn: number; currency: string; yearly_discount: string };
+  pricing: { monthly_ngn: number; yearly_ngn: number; monthly_usd: number; yearly_usd: number; yearly_discount: string };
   quotas: { monthly_requests: number; hourly_rate_limit: number; daily_rate_limit: number; max_api_keys: number };
-  overage: { rate_per_1k_ngn: number; allowed: boolean };
+  overage: { rate_per_1k_ngn: number; rate_per_1k_usd: number; allowed: boolean };
   features: {
     ip_whitelisting: boolean;
     custom_rate_limits: boolean;
@@ -67,6 +67,7 @@ interface PricingPlan {
 
 export default function PricingPage() {
   const [bi, setBi] = useState<"monthly" | "yearly">("monthly");
+  const [currency, setCurrency] = useState<"NGN" | "USD">("NGN");
   const [plans, setPlans] = useState<PricingPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [sel, setSel] = useState<string | null>(null);
@@ -98,7 +99,10 @@ export default function PricingPage() {
     })();
   }, []);
 
-  const fmt = (n: number) => `₦${n.toLocaleString()}`;
+  const fmt = (n: number) => {
+    const symbol = currency === "USD" ? "$" : "₦";
+    return `${symbol}${n.toLocaleString()}`;
+  };
 
   const handleSub = async (tier: string) => {
     if (tier === "free") return;
@@ -109,7 +113,7 @@ export default function PricingPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ plan_tier: tier, billing_interval: bi })
+        body: JSON.stringify({ plan_tier: tier, billing_interval: bi, currency })
       });
       const data = await res.json();
       if (data.success) window.location.href = data.data.payment_url;
@@ -145,7 +149,11 @@ export default function PricingPage() {
     if (p.features.custom_integrations) f.push("Custom integrations");
     if (p.features.dedicated_infrastructure) f.push("Dedicated infra");
     if (p.features.sso_enabled) f.push("SSO");
-    if (p.overage.allowed) f.push(`₦${p.overage.rate_per_1k_ngn}/1K overage`);
+    if (p.overage.allowed) {
+      const overageRate = currency === "USD" ? p.overage.rate_per_1k_usd : p.overage.rate_per_1k_ngn;
+      const symbol = currency === "USD" ? "$" : "₦";
+      f.push(`${symbol}${overageRate}/1K overage`);
+    }
     return f;
   };
 
@@ -178,53 +186,92 @@ export default function PricingPage() {
           Choose the perfect plan for your needs. All plans include access to our full API suite.
         </p>
 
-        <div style={{ display: "inline-flex", alignItems: "center", padding: 3, background: "#fff", borderRadius: 10, boxShadow: "0 2px 8px rgba(0,0,0,.06)", border: "1px solid #e8e8e8" }}>
-          <button
-            onClick={() => setBi("monthly")}
-            style={{
-              padding: "8px 20px",
-              borderRadius: 7,
-              fontSize: 13,
-              fontWeight: 600,
-              background: bi === "monthly" ? "#111" : "transparent",
-              color: bi === "monthly" ? "#fff" : "#666",
-              border: "none",
-              cursor: "pointer",
-              transition: "all .2s"
-            }}
-          >
-            Monthly
-          </button>
-          <button
-            onClick={() => setBi("yearly")}
-            style={{
-              position: "relative",
-              padding: "8px 20px",
-              borderRadius: 7,
-              fontSize: 13,
-              fontWeight: 600,
-              background: bi === "yearly" ? "#111" : "transparent",
-              color: bi === "yearly" ? "#fff" : "#666",
-              border: "none",
-              cursor: "pointer",
-              transition: "all .2s"
-            }}
-          >
-            Yearly
-            <span style={{
-              position: "absolute",
-              top: -6,
-              right: -6,
-              padding: "2px 6px",
-              fontSize: 9,
-              fontWeight: 800,
-              background: BC,
-              color: "#fff",
-              borderRadius: 8
-            }}>
-              -20%
-            </span>
-          </button>
+        <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
+          {/* Billing Interval Toggle */}
+          <div style={{ display: "inline-flex", alignItems: "center", padding: 3, background: "#fff", borderRadius: 10, boxShadow: "0 2px 8px rgba(0,0,0,.06)", border: "1px solid #e8e8e8" }}>
+            <button
+              onClick={() => setBi("monthly")}
+              style={{
+                padding: "8px 20px",
+                borderRadius: 7,
+                fontSize: 13,
+                fontWeight: 600,
+                background: bi === "monthly" ? "#111" : "transparent",
+                color: bi === "monthly" ? "#fff" : "#666",
+                border: "none",
+                cursor: "pointer",
+                transition: "all .2s"
+              }}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setBi("yearly")}
+              style={{
+                position: "relative",
+                padding: "8px 20px",
+                borderRadius: 7,
+                fontSize: 13,
+                fontWeight: 600,
+                background: bi === "yearly" ? "#111" : "transparent",
+                color: bi === "yearly" ? "#fff" : "#666",
+                border: "none",
+                cursor: "pointer",
+                transition: "all .2s"
+              }}
+            >
+              Yearly
+              <span style={{
+                position: "absolute",
+                top: -6,
+                right: -6,
+                padding: "2px 6px",
+                fontSize: 9,
+                fontWeight: 800,
+                background: BC,
+                color: "#fff",
+                borderRadius: 8
+              }}>
+                -20%
+              </span>
+            </button>
+          </div>
+
+          {/* Currency Toggle */}
+          <div style={{ display: "inline-flex", alignItems: "center", padding: 3, background: "#fff", borderRadius: 10, boxShadow: "0 2px 8px rgba(0,0,0,.06)", border: "1px solid #e8e8e8" }}>
+            <button
+              onClick={() => setCurrency("NGN")}
+              style={{
+                padding: "8px 20px",
+                borderRadius: 7,
+                fontSize: 13,
+                fontWeight: 600,
+                background: currency === "NGN" ? "#111" : "transparent",
+                color: currency === "NGN" ? "#fff" : "#666",
+                border: "none",
+                cursor: "pointer",
+                transition: "all .2s"
+              }}
+            >
+              ₦ NGN
+            </button>
+            <button
+              onClick={() => setCurrency("USD")}
+              style={{
+                padding: "8px 20px",
+                borderRadius: 7,
+                fontSize: 13,
+                fontWeight: 600,
+                background: currency === "USD" ? "#111" : "transparent",
+                color: currency === "USD" ? "#fff" : "#666",
+                border: "none",
+                cursor: "pointer",
+                transition: "all .2s"
+              }}
+            >
+              $ USD
+            </button>
+          </div>
         </div>
       </div>
 
@@ -240,7 +287,9 @@ export default function PricingPage() {
           const isCurrent = p.tier === currentPlan;
           const isPop = p.tier === "professional" && !isCurrent;
           const isFree = p.tier === "free" && !isCurrent;
-          const price = bi === "yearly" ? p.pricing.yearly_ngn : p.pricing.monthly_ngn;
+          const price = currency === "USD"
+            ? (bi === "yearly" ? p.pricing.yearly_usd : p.pricing.monthly_usd)
+            : (bi === "yearly" ? p.pricing.yearly_ngn : p.pricing.monthly_ngn);
 
           return (
             <div

@@ -3,11 +3,36 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Code, Blocks, Sparkles, ArrowRight } from 'lucide-react';
+import { Code, Blocks, Sparkles, ArrowRight, Layers } from 'lucide-react';
 
 export default function PlaygroundPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
+        {/* Multi-Tenant Testing Card */}
+        <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 shadow-sm">
+          <CardHeader className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center">
+                  <Layers className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">Multi-Tenant SDK Testing</CardTitle>
+                  <CardDescription>
+                    Test SDK client architecture with end-user onboarding and data isolation
+                  </CardDescription>
+                </div>
+              </div>
+              <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Link href="/dashboard/playground/multi-tenant">
+                  <Layers className="w-4 h-4 mr-2" />
+                  Test Now
+                </Link>
+              </Button>
+            </div>
+          </CardHeader>
+        </Card>
+
         {/* Coming Soon Card */}
         <Card className="bg-gradient-to-br from-pink-50 to-purple-50 border border-pink-200 shadow-sm">
           <CardHeader className="p-6 text-center">
