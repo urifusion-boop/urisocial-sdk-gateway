@@ -196,13 +196,158 @@ export default function MultiTenantTestPage() {
               <Layers className="w-6 h-6 text-white" />
             </div>
             <div>
-              <CardTitle className="text-2xl">Multi-Tenant SDK Testing</CardTitle>
+              <CardTitle className="text-2xl">Multi-Tenant SDK Testing Playground</CardTitle>
               <CardDescription>
-                Test the SDK client architecture with end-user onboarding and data isolation
+                Complete end-to-end testing environment for SDK client architecture, end-user onboarding, and data isolation
               </CardDescription>
             </div>
           </div>
         </CardHeader>
+      </Card>
+
+      {/* Complete User Flow Explanation */}
+      <Card className="bg-white border-2 border-indigo-200">
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <span className="text-2xl">📖</span>
+            Complete User Flow: Your App → URI Social SDK
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Visual Flow Diagram */}
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-lg p-6">
+            <h3 className="font-bold text-sm mb-4 text-blue-900">🔄 Real-World Integration Flow</h3>
+            <div className="space-y-4">
+              {/* Step 1 */}
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
+                  1
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">End-User Signs Up in Your App</p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    User creates account in <strong>YourSaaS.com</strong> → You assign them ID: <code className="bg-gray-100 px-1 rounded">user_12345</code>
+                  </p>
+                </div>
+              </div>
+
+              {/* Step 2 */}
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
+                  2
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">User Completes Brand Onboarding in Your App</p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    Your app shows brand setup form → User enters: Brand Name, Industry, Voice, etc.
+                  </p>
+                  <div className="mt-2 bg-white border border-gray-200 rounded p-2 text-xs font-mono">
+                    <span className="text-gray-500">// Your app calls URI Social SDK</span><br/>
+                    <span className="text-purple-600">const</span> client = <span className="text-purple-600">new</span> URISocial({'{'}<br/>
+                    &nbsp;&nbsp;apiKey: <span className="text-green-600">'your_api_key'</span>,<br/>
+                    &nbsp;&nbsp;endUserId: <span className="text-green-600">'user_12345'</span> <span className="text-gray-500">// Your user's ID</span><br/>
+                    {'}'});<br/>
+                    <span className="text-purple-600">await</span> client.brandProfile.<span className="text-blue-600">update</span>({'{'}...data{'}'});
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 3 */}
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center font-bold text-sm">
+                  3
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">URI Social Stores Profile (Isolated per User)</p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    ✅ Profile saved for <code className="bg-gray-100 px-1 rounded">user_12345</code> only<br/>
+                    🔒 Other users cannot see this data
+                  </p>
+                </div>
+              </div>
+
+              {/* Step 4 */}
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm">
+                  4
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">User Generates Content in Your App</p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    User clicks "Generate Post" → Your app calls SDK with their ID
+                  </p>
+                  <div className="mt-2 bg-white border border-gray-200 rounded p-2 text-xs font-mono">
+                    <span className="text-purple-600">await</span> client.content.<span className="text-blue-600">generate</span>({'{'}<br/>
+                    &nbsp;&nbsp;topic: <span className="text-green-600">'Summer product launch'</span>,<br/>
+                    &nbsp;&nbsp;platforms: [<span className="text-green-600">'instagram'</span>]<br/>
+                    {'}'});<br/>
+                    <span className="text-gray-500">// ✅ Uses user_12345's brand profile automatically</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 5 */}
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-sm">
+                  5
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">User Updates Profile Later</p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    User goes to settings, changes brand name → Your app calls update endpoint again
+                  </p>
+                  <div className="mt-2 bg-white border border-gray-200 rounded p-2 text-xs font-mono">
+                    <span className="text-purple-600">await</span> client.brandProfile.<span className="text-blue-600">update</span>({'{'}<br/>
+                    &nbsp;&nbsp;brand_name: <span className="text-green-600">'New Brand Name'</span><br/>
+                    {'}'});<br/>
+                    <span className="text-gray-500">// ✅ Future content uses updated profile</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Testing This Flow */}
+          <div className="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-4">
+            <h3 className="font-bold text-sm mb-2 text-yellow-900 flex items-center gap-2">
+              <span className="text-xl">🧪</span>
+              Test This Entire Flow Below (Tabs 1-4)
+            </h3>
+            <div className="space-y-2 text-xs text-yellow-800">
+              <p>
+                <strong>Tab 1 "Onboard User":</strong> Simulates step 1 (user signup) - Quick test with just ID
+              </p>
+              <p>
+                <strong>Tab 2 "Full Onboarding":</strong> Simulates step 2 (complete brand setup) - Use templates for instant realistic data
+              </p>
+              <p>
+                <strong>Tab 3 "Brand Profile":</strong> Simulates step 5 (profile updates) - Modify existing user's profile
+              </p>
+              <p>
+                <strong>Tab 4 "Generate Content":</strong> Simulates step 4 (content generation) - See brand profile in action
+              </p>
+            </div>
+          </div>
+
+          {/* Key Benefits */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <div className="text-2xl mb-2">🔒</div>
+              <p className="font-semibold text-xs text-green-900">Data Isolation</p>
+              <p className="text-xs text-green-700 mt-1">Each user only sees their own brand profile and content</p>
+            </div>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="text-2xl mb-2">⚡</div>
+              <p className="font-semibold text-xs text-blue-900">Zero Setup</p>
+              <p className="text-xs text-blue-700 mt-1">No database required - URI Social manages all user data for you</p>
+            </div>
+            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+              <div className="text-2xl mb-2">🎯</div>
+              <p className="font-semibold text-xs text-purple-900">Brand Context</p>
+              <p className="text-xs text-purple-700 mt-1">All content automatically personalized to each user's brand</p>
+            </div>
+          </div>
+        </CardContent>
       </Card>
 
       {/* API Key Configuration */}
@@ -231,21 +376,33 @@ export default function MultiTenantTestPage() {
       {/* Testing Tabs */}
       <Tabs defaultValue="onboard" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="onboard">
+          <TabsTrigger value="onboard" className="text-xs">
             <UserPlus className="w-4 h-4 mr-2" />
-            Onboard User
+            <div className="flex flex-col items-start">
+              <span>1️⃣ Onboard User</span>
+              <span className="text-[10px] text-gray-500 font-normal">Quick ID test</span>
+            </div>
           </TabsTrigger>
-          <TabsTrigger value="full-onboarding">
+          <TabsTrigger value="full-onboarding" className="text-xs">
             <Users className="w-4 h-4 mr-2" />
-            Full Onboarding
+            <div className="flex flex-col items-start">
+              <span>2️⃣ Full Onboarding</span>
+              <span className="text-[10px] text-gray-500 font-normal">Complete setup</span>
+            </div>
           </TabsTrigger>
-          <TabsTrigger value="brand">
+          <TabsTrigger value="brand" className="text-xs">
             <FileText className="w-4 h-4 mr-2" />
-            Brand Profile
+            <div className="flex flex-col items-start">
+              <span>3️⃣ Update Profile</span>
+              <span className="text-[10px] text-gray-500 font-normal">Modify existing</span>
+            </div>
           </TabsTrigger>
-          <TabsTrigger value="content">
+          <TabsTrigger value="content" className="text-xs">
             <Layers className="w-4 h-4 mr-2" />
-            Generate Content
+            <div className="flex flex-col items-start">
+              <span>4️⃣ Test Content</span>
+              <span className="text-[10px] text-gray-500 font-normal">Generate post</span>
+            </div>
           </TabsTrigger>
         </TabsList>
 
@@ -457,13 +614,13 @@ export default function MultiTenantTestPage() {
           </Card>
         </TabsContent>
 
-        {/* Brand Profile Tab */}
+        {/* Update Profile Tab */}
         <TabsContent value="brand">
           <Card>
             <CardHeader>
-              <CardTitle>Create Brand Profile</CardTitle>
+              <CardTitle>Update Brand Profile</CardTitle>
               <CardDescription>
-                Create a brand profile for a specific end-user
+                Modify an existing user's brand profile (simulates user editing settings in your app). If profile doesn't exist, it will be created.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -526,15 +683,18 @@ export default function MultiTenantTestPage() {
                 {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Creating...
+                    Updating...
                   </>
                 ) : (
                   <>
                     <FileText className="w-4 h-4 mr-2" />
-                    Create Brand Profile
+                    Update Brand Profile
                   </>
                 )}
               </Button>
+              <p className="text-xs text-gray-500 text-center">
+                💡 This will update the profile if it exists, or create it if it doesn't (simulates your app's settings page)
+              </p>
             </CardContent>
           </Card>
         </TabsContent>
