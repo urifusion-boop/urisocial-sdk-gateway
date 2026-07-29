@@ -37,7 +37,7 @@ export default function SettingsPage() {
                 </Link>
               </Button>
               <Button asChild size="sm" className="text-white shadow-sm" style={{ backgroundColor: '#CD1B78' }}>
-                <Link href="/dashboard/api-keys">
+                <Link href="/dashboard/keys">
                   <Sliders className="w-4 h-4 mr-2" />
                   Manage API Keys
                 </Link>

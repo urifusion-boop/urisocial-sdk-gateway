@@ -68,6 +68,7 @@ interface SubscriptionData {
   currency?: string;
   monthly_credits: number;
   cancel_at_period_end: boolean;
+  past_due_plan_tier?: string | null;
 }
 
 interface UsageData {
@@ -295,6 +296,27 @@ export default function BillingPage() {
   return (
     <div style={{ minHeight: "100vh", background: "#fafafa", padding: "32px 20px" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        {sub && !sub.has_subscription && sub.past_due_plan_tier && (
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: 14,
+            marginBottom: 20,
+            background: "rgba(220,38,38,.06)",
+            border: "1px solid rgba(220,38,38,.2)",
+            borderRadius: 10
+          }}>
+            <span style={{ color: "#dc2626" }}><I n="alert" s={18} /></span>
+            <p style={{ fontSize: 13, color: "#7f1d1d", margin: 0 }}>
+              Your <strong style={{ textTransform: "capitalize" }}>{sub.past_due_plan_tier}</strong> subscription's
+              billing period ended and hasn't been renewed — you're currently on Free tier limits.
+              {" "}
+              <Link href="/dashboard/pricing" style={{ color: "#dc2626", fontWeight: 700 }}>Renew now</Link>
+            </p>
+          </div>
+        )}
+
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
           <div>
@@ -647,7 +669,7 @@ export default function BillingPage() {
                       <p style={{ fontSize: 16, fontWeight: 700, color: "#111", marginBottom: 3, margin: 0 }}>
                         {inv.currency === "USD" ? "$" : "₦"}{inv.total_ngn.toLocaleString()}
                       </p>
-                      <Link href={`/dashboard/billing/invoices/${inv.id}`} style={{ textDecoration: "none" }}>
+                      <Link href={`/dashboard/billing/invoice?id=${inv.id}`} style={{ textDecoration: "none" }}>
                         <button style={{
                           display: "inline-flex",
                           alignItems: "center",

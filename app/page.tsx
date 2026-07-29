@@ -126,8 +126,8 @@ export default function Home() {
 
               <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
                 <Link href="/docs" className="text-xs text-gray-400 hover:text-white transition-colors">Docs</Link>
-                <Link href="/dashboard/api" className="text-xs text-gray-400 hover:text-white transition-colors">API</Link>
-                <Link href="/dashboard/examples" className="text-xs text-gray-400 hover:text-white transition-colors">Examples</Link>
+                <Link href="/docs/api" className="text-xs text-gray-400 hover:text-white transition-colors">API</Link>
+                <Link href="/docs/examples" className="text-xs text-gray-400 hover:text-white transition-colors">Examples</Link>
                 <a href="https://urisocial.com" className="text-xs text-gray-400 hover:text-white transition-colors">About</a>
                 <Link href="/privacy" className="text-xs text-gray-400 hover:text-white transition-colors">Privacy</Link>
                 <Link href="/terms" className="text-xs text-gray-400 hover:text-white transition-colors">Terms</Link>

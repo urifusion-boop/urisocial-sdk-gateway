@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 
 const BC = "#CD1B78";
 
@@ -43,17 +43,24 @@ interface InvoiceDetail {
 }
 
 export default function InvoiceDetailPage() {
-  const params = useParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
+  const invoiceId = searchParams.get("id");
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!invoiceId) {
+      setError("No invoice specified");
+      setLoading(false);
+      return;
+    }
+
     (async () => {
       try {
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
-        const res = await fetch(`${baseUrl}/api/v1/billing/invoices/${params.id}`, {
+        const res = await fetch(`${baseUrl}/api/v1/billing/invoices/${invoiceId}`, {
           credentials: "include"
         });
         const data = await res.json();
@@ -69,7 +76,7 @@ export default function InvoiceDetailPage() {
         setLoading(false);
       }
     })();
-  }, [params.id]);
+  }, [invoiceId]);
 
   const symbol = invoice?.currency === "USD" ? "$" : "₦";
   const fmt = (n: number) => `${symbol}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
