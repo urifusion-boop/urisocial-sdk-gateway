@@ -13,14 +13,14 @@ export default function APIReferencePage() {
 
   const getAuthCode = () => {
     if (authTab === 'curl') {
-      return `curl https://sdk-gateway.urisocial.com/api/v1/posts \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
+      return `curl https://api.urisocial.com/api/v1/content \\
+  -H "X-API-Key: YOUR_API_KEY" \\
   -H "Content-Type: application/json"`;
     }
     if (authTab === 'javascript') {
-      return `const response = await fetch('https://sdk-gateway.urisocial.com/api/v1/posts', {
+      return `const response = await fetch('https://api.urisocial.com/api/v1/content', {
   headers: {
-    'Authorization': 'Bearer YOUR_API_KEY',
+    'X-API-Key': 'YOUR_API_KEY',
     'Content-Type': 'application/json'
   }
 });`;
@@ -28,11 +28,11 @@ export default function APIReferencePage() {
     return `import requests
 
 headers = {
-    'Authorization': 'Bearer YOUR_API_KEY',
+    'X-API-Key': 'YOUR_API_KEY',
     'Content-Type': 'application/json'
 }
 
-response = requests.get('https://sdk-gateway.urisocial.com/api/v1/posts', headers=headers)`;
+response = requests.get('https://api.urisocial.com/api/v1/content', headers=headers)`;
   };
 
   const copyToClipboard = async (text: string, setter: (value: boolean) => void) => {
@@ -43,40 +43,48 @@ response = requests.get('https://sdk-gateway.urisocial.com/api/v1/posts', header
   const endpoints = [
     {
       method: 'POST',
-      path: '/api/v1/auth/signup',
-      description: 'Create a new developer account',
-      category: 'Authentication',
-    },
-    {
-      method: 'POST',
-      path: '/api/v1/auth/login',
-      description: 'Authenticate and receive access tokens',
-      category: 'Authentication',
+      path: '/api/v1/content/generate',
+      description: 'Generate social media content for one or more platforms from a seed description',
+      category: 'Content',
     },
     {
       method: 'GET',
-      path: '/api/v1/posts',
-      description: 'Retrieve social media posts across platforms',
-      category: 'Social Posts',
-    },
-    {
-      method: 'POST',
-      path: '/api/v1/posts',
-      description: 'Create and publish posts to multiple platforms',
-      category: 'Social Posts',
+      path: '/api/v1/content/{id}',
+      description: 'Get previously generated content by ID',
+      category: 'Content',
     },
     {
       method: 'GET',
-      path: '/api/v1/analytics',
-      description: 'Get analytics and insights for your posts',
-      category: 'Analytics',
+      path: '/api/v1/content',
+      description: 'List generated content, paginated',
+      category: 'Content',
     },
     {
-      method: 'POST',
-      path: '/api/v1/webhooks',
-      description: 'Register webhook endpoints for real-time events',
-      category: 'Webhooks',
+      method: 'DELETE',
+      path: '/api/v1/content/{id}',
+      description: 'Delete generated content',
+      category: 'Content',
     },
+  ];
+
+  const resourceGroups = [
+    { name: 'content', description: 'Generate, fetch, list, and delete AI-generated social content (shown above)' },
+    { name: 'drafts', description: 'Manage saved content drafts before publishing' },
+    { name: 'images', description: 'Generate standalone images' },
+    { name: 'connections', description: 'Connect and manage linked social media accounts' },
+    { name: 'publishing', description: 'Publish drafts to connected platforms, scheduled or immediate' },
+    { name: 'brandProfile', description: 'Manage brand voice/profile settings used during generation' },
+    { name: 'analytics', description: 'Retrieve performance analytics for published content' },
+    { name: 'calendar', description: 'Content planning and scheduling calendar' },
+    { name: 'video', description: 'AI video generation' },
+    { name: 'blog', description: 'Long-form blog content generation' },
+    { name: 'autoGenerate', description: 'Automated recurring content generation' },
+    { name: 'workspaces', description: 'Multi-tenant workspace management (since v2.0.0)' },
+    { name: 'clients', description: 'Multi-tenant client/organization management (since v2.0.0)' },
+    { name: 'agency', description: 'Multi-brand agency management (since v3.0.0)' },
+    { name: 'customGuides', description: 'Visual brand guide management (since v3.0.0)' },
+    { name: 'canvasEditor', description: 'Layered document/canvas editing (since v3.0.0)' },
+    { name: 'utils', description: 'Miscellaneous helper operations' },
   ];
 
   const methodColors: Record<string, string> = {
@@ -107,10 +115,12 @@ response = requests.get('https://sdk-gateway.urisocial.com/api/v1/posts', header
         </CardHeader>
         <CardContent>
           <div className="bg-gray-900 rounded-xl p-5 shadow-md">
-            <code className="text-gray-100 font-mono text-base">https://sdk-gateway.urisocial.com</code>
+            <code className="text-gray-100 font-mono text-base">https://api.urisocial.com</code>
           </div>
           <p className="text-base text-gray-600 mt-4 leading-relaxed">
-            All API requests must be made over HTTPS. Requests made over plain HTTP will fail.
+            This is the SDK's default base URL — all requests must be made over HTTPS. You can
+            override it via the <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono">baseUrl</code> (JS) /{' '}
+            <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono">base_url</code> (Python) client option if needed.
           </p>
         </CardContent>
       </Card>
@@ -164,7 +174,10 @@ response = requests.get('https://sdk-gateway.urisocial.com/api/v1/posts', header
 
       {/* Endpoints */}
       <div className="mb-16">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8">Endpoints</h2>
+        <h2 className="text-3xl font-bold text-gray-900 mb-3">Content Endpoints</h2>
+        <p className="text-base text-gray-600 mb-8 max-w-3xl">
+          The core content-generation endpoints, shown here as the SDK's <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono">client.content</code> resource calls them.
+        </p>
         <div className="space-y-5">
           {endpoints.map((endpoint, index) => (
             <Card key={index} className="border-2 border-gray-100 hover:border-pink-200 hover:shadow-lg transition-all duration-300">
@@ -191,6 +204,27 @@ response = requests.get('https://sdk-gateway.urisocial.com/api/v1/posts', header
         </div>
       </div>
 
+      {/* SDK Resources */}
+      <div className="mb-16">
+        <h2 className="text-3xl font-bold text-gray-900 mb-3">SDK Resources</h2>
+        <p className="text-base text-gray-600 mb-8 max-w-3xl">
+          Beyond content generation, the SDK exposes these resources as <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono">client.&lt;resource&gt;</code> (JS/TS) or{' '}
+          <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono">client.&lt;resource&gt;</code> (Python, snake_case) — each maps to its own set of REST endpoints under the hood.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {resourceGroups.map((resource) => (
+            <Card key={resource.name} className="border-2 border-gray-100 hover:border-pink-200 transition-all duration-300">
+              <CardContent className="p-5">
+                <code className="text-sm font-mono font-semibold block mb-1.5" style={{ color: '#CD1B78' }}>
+                  client.{resource.name}
+                </code>
+                <p className="text-gray-600 text-sm leading-snug">{resource.description}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
       {/* Rate Limiting */}
       <Card className="mb-16 border-2 border-orange-200 bg-orange-50 shadow-sm">
         <CardHeader className="pb-4">
@@ -203,28 +237,9 @@ response = requests.get('https://sdk-gateway.urisocial.com/api/v1/posts', header
         </CardHeader>
         <CardContent>
           <p className="text-base text-gray-700 mb-5 leading-relaxed">
-            API requests are rate limited to ensure fair usage:
+            Requests are throttled hourly and daily by plan, and AI-generation actions also draw down a
+            monthly credit quota. See the <Link href="/docs/rate-limiting" className="font-semibold underline" style={{ color: '#CD1B78' }}>Rate Limiting</Link> page for the full breakdown by tier.
           </p>
-          <ul className="space-y-4 text-gray-700 mb-5">
-            <li className="flex items-start gap-3 p-3 rounded-lg hover:bg-orange-100 transition-colors">
-              <div className="w-6 h-6 rounded-full bg-orange-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-white text-xs font-bold">1</span>
-              </div>
-              <span className="text-base"><strong>Free Plan:</strong> 1,000 requests per hour</span>
-            </li>
-            <li className="flex items-start gap-3 p-3 rounded-lg hover:bg-orange-100 transition-colors">
-              <div className="w-6 h-6 rounded-full bg-orange-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-white text-xs font-bold">2</span>
-              </div>
-              <span className="text-base"><strong>Pro Plan:</strong> 10,000 requests per hour</span>
-            </li>
-            <li className="flex items-start gap-3 p-3 rounded-lg hover:bg-orange-100 transition-colors">
-              <div className="w-6 h-6 rounded-full bg-orange-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-white text-xs font-bold">3</span>
-              </div>
-              <span className="text-base"><strong>Enterprise Plan:</strong> Custom limits</span>
-            </li>
-          </ul>
           <p className="text-base text-gray-600 mt-5 leading-relaxed">
             Rate limit information is included in response headers: <code className="text-xs bg-white px-2 py-1 rounded font-mono">X-RateLimit-Limit</code> and <code className="text-xs bg-white px-2 py-1 rounded font-mono">X-RateLimit-Remaining</code>
           </p>

@@ -15,116 +15,72 @@ export default function ExamplesPage() {
 
   const getQuickStartCode = () => {
     if (quickStartTab === 'javascript') {
-      return `import { URISocialSDK } from '@urisocial/sdk';
+      return `import { URISocial } from '@urisocial/sdk';
 
-const client = new URISocialSDK({
+const client = new URISocial({
   apiKey: process.env.URISOCIAL_API_KEY
 });
 
-async function publishPost() {
-  const post = await client.posts.create({
-    content: 'Hello from URI Social SDK! 🚀',
-    platforms: ['instagram', 'twitter', 'facebook'],
-    media: [{
-      url: 'https://example.com/image.jpg',
-      type: 'image'
-    }]
+async function generatePost() {
+  const content = await client.content.generate({
+    seedContent: 'Hello from URI Social SDK! 🚀',
+    platforms: ['instagram', 'facebook'],
+    referenceImage: 'https://example.com/image.jpg'
   });
 
-  console.log('Post published:', post.id);
-  console.log('Status:', post.status);
+  console.log('Generated content:', content);
 }
 
-publishPost();`;
+generatePost();`;
     }
-    if (quickStartTab === 'python') {
-      return `from urisocial import URISocialSDK
+    return `from urisocial import URISocial
 import os
 
-client = URISocialSDK(
+client = URISocial(
     api_key=os.environ.get('URISOCIAL_API_KEY')
 )
 
-def publish_post():
-    post = client.posts.create(
-        content='Hello from URI Social SDK! 🚀',
-        platforms=['instagram', 'twitter', 'facebook'],
-        media=[{
-            'url': 'https://example.com/image.jpg',
-            'type': 'image'
-        }]
+def generate_post():
+    content = client.content.generate(
+        seed_content='Hello from URI Social SDK! 🚀',
+        platforms=['instagram', 'facebook'],
+        reference_image='https://example.com/image.jpg'
     )
 
-    print(f'Post published: {post.id}')
-    print(f'Status: {post.status}')
+    print('Generated content:', content)
 
-publish_post()`;
-    }
-    return `<?php
-require 'vendor/autoload.php';
-
-use URISocial\\SDK\\URISocialSDK;
-
-$client = new URISocialSDK([
-    'apiKey' => getenv('URISOCIAL_API_KEY')
-]);
-
-$post = $client->posts->create([
-    'content' => 'Hello from URI Social SDK! 🚀',
-    'platforms' => ['instagram', 'twitter', 'facebook'],
-    'media' => [[
-        'url' => 'https://example.com/image.jpg',
-        'type' => 'image'
-    ]]
-]);
-
-echo "Post published: {$post->id}\\n";
-echo "Status: {$post->status}\\n";`;
+generate_post()`;
   };
 
   const reactCode = `import { useState } from 'react';
-import { URISocialSDK } from '@urisocial/sdk';
+import { useContentGeneration } from '@urisocial/react';
 
-const client = new URISocialSDK({
-  apiKey: process.env.NEXT_PUBLIC_URISOCIAL_API_KEY
-});
-
-export default function SocialPostForm() {
-  const [content, setContent] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [platforms, setPlatforms] = useState(['instagram', 'twitter']);
+export default function ContentGeneratorForm() {
+  const [seedContent, setSeedContent] = useState('');
+  const [platforms, setPlatforms] = useState(['instagram', 'facebook']);
+  const { content, isGenerating, error, generate } = useContentGeneration();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-
     try {
-      const post = await client.posts.create({
-        content,
-        platforms
-      });
-
-      alert(\`Post published successfully! ID: \${post.id}\`);
-      setContent('');
-    } catch (error) {
-      alert(\`Error: \${error.message}\`);
-    } finally {
-      setLoading(false);
+      await generate({ seedContent, platforms });
+    } catch {
+      // error is already available via the hook's "error" value
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <textarea
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        placeholder="What's on your mind?"
+        value={seedContent}
+        onChange={(e) => setSeedContent(e.target.value)}
+        placeholder="Describe what you want to generate..."
         className="w-full p-3 border rounded"
         rows={4}
       />
 
       <div className="flex gap-2">
-        {['instagram', 'twitter', 'facebook'].map(platform => (
+        {['instagram', 'facebook', 'twitter', 'linkedin', 'tiktok'].map(platform => (
           <label key={platform} className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -144,11 +100,14 @@ export default function SocialPostForm() {
 
       <button
         type="submit"
-        disabled={loading || !content}
+        disabled={isGenerating || !seedContent}
         className="px-4 py-2 bg-pink-600 text-white rounded disabled:opacity-50"
       >
-        {loading ? 'Publishing...' : 'Publish Post'}
+        {isGenerating ? 'Generating...' : 'Generate Content'}
       </button>
+
+      {error && <p className="text-red-600">Error: {error.message}</p>}
+      {content && <pre className="text-sm bg-gray-50 p-3 rounded">{JSON.stringify(content, null, 2)}</pre>}
     </form>
   );
 }`;
@@ -174,9 +133,9 @@ export default function SocialPostForm() {
       {/* Quick Start Example */}
       <Card className="mb-8 !ring-1 !ring-gray-100 hover:!ring-pink-200 bg-white shadow-sm hover:shadow-md transition-all duration-200">
         <CardHeader className="pb-3.5">
-          <CardTitle className="text-xl font-semibold">Quick Start - Post to Multiple Platforms</CardTitle>
+          <CardTitle className="text-xl font-semibold">Quick Start - Generate Content for Multiple Platforms</CardTitle>
           <CardDescription className="text-gray-600 text-[14px] mt-0.5">
-            Publish a post to Instagram, Twitter, and Facebook simultaneously
+            Generate content for Instagram and Facebook simultaneously from a single seed description
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-0">
@@ -194,7 +153,6 @@ export default function SocialPostForm() {
             >
               <Tab label="JavaScript" value="javascript" />
               <Tab label="Python" value="python" />
-              <Tab label="PHP" value="php" />
             </Tabs>
 
             <Box sx={{ p: 3, backgroundColor: '#FAFAFA', position: 'relative' }}>
@@ -223,7 +181,7 @@ export default function SocialPostForm() {
         <CardHeader className="pb-3.5">
           <CardTitle className="text-xl font-semibold">React Integration</CardTitle>
           <CardDescription className="text-gray-600 text-[14px] mt-0.5">
-            Complete React component for social posting
+            Using @urisocial/react's useContentGeneration hook to build a content generator form
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-0">
@@ -260,19 +218,19 @@ export default function SocialPostForm() {
               href: '/docs/api/webhooks',
             },
             {
-              title: 'Analytics Dashboard',
-              description: 'Build a dashboard to track post performance',
-              href: '/docs/examples/analytics',
+              title: 'Rate Limiting',
+              description: 'Understand plan limits and handle 429 responses',
+              href: '/docs/rate-limiting',
             },
             {
-              title: 'Scheduled Posts',
-              description: 'Schedule posts for future publishing',
-              href: '/docs/examples/scheduling',
+              title: 'Error Handling',
+              description: 'Handle SDK error classes gracefully',
+              href: '/docs/errors',
             },
             {
-              title: 'Multi-Account Management',
-              description: 'Manage multiple social accounts in one app',
-              href: '/docs/examples/multi-account',
+              title: 'Best Practices',
+              description: 'Production-ready patterns for the SDK',
+              href: '/docs/best-practices',
             },
           ].map((example) => (
             <Link key={example.href} href={example.href}>
@@ -298,10 +256,10 @@ export default function SocialPostForm() {
           </div>
           <h3 className="text-2xl font-semibold text-gray-900 mb-3">Full Example Repository</h3>
           <p className="text-[15px] text-gray-600 mb-6 max-w-2xl mx-auto leading-relaxed">
-            Check out our GitHub repository for complete, production-ready examples and templates to accelerate your development.
+            Check out the SDK's GitHub repository for the source code, its own example projects, and full API types.
           </p>
           <Button asChild size="lg" className="h-11 px-7 text-[15px] font-semibold shadow-md hover:shadow-lg transition-all" style={{ backgroundColor: '#CD1B78', color: 'white' }}>
-            <a href="https://github.com/urisocial/examples" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/uri-social/urisocial-sdk" target="_blank" rel="noopener noreferrer">
               <Code className="mr-2 h-4 w-4" />
               View on GitHub
             </a>

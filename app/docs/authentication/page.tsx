@@ -10,56 +10,36 @@ import { useState } from 'react';
 export default function AuthenticationPage() {
   const [apiKeyTab, setApiKeyTab] = useState('javascript');
   const [copiedApiKey, setCopiedApiKey] = useState(false);
-  const [copiedOAuth, setCopiedOAuth] = useState(false);
 
   const getApiKeyCode = () => {
     if (apiKeyTab === 'javascript') {
-      return `const response = await fetch('https://sdk-gateway.urisocial.com/api/v1/posts', {
-  headers: {
-    'Authorization': 'Bearer YOUR_API_KEY',
-    'Content-Type': 'application/json'
-  }
+      return `import { URISocial } from '@urisocial/sdk';
+
+// The SDK attaches your API key to every request automatically
+const client = new URISocial({ apiKey: 'YOUR_API_KEY' });
+
+const content = await client.content.generate({
+  seedContent: 'Launch our new product line',
+  platforms: ['instagram', 'facebook']
 });`;
     }
     if (apiKeyTab === 'python') {
-      return `import requests
+      return `from urisocial import URISocial
 
-headers = {
-    'Authorization': 'Bearer YOUR_API_KEY',
-    'Content-Type': 'application/json'
-}
+# The SDK attaches your API key to every request automatically
+client = URISocial(api_key='YOUR_API_KEY')
 
-response = requests.get(
-    'https://sdk-gateway.urisocial.com/api/v1/posts',
-    headers=headers
+content = client.content.generate(
+    seed_content='Launch our new product line',
+    platforms=['instagram', 'facebook']
 )`;
     }
-    return `curl https://sdk-gateway.urisocial.com/api/v1/posts \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
-  -H "Content-Type: application/json"`;
+    return `curl https://api.urisocial.com/api/v1/content/generate \\
+  -X POST \\
+  -H "X-API-Key: YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"seed_content": "Launch our new product line", "platforms": ["instagram", "facebook"]}'`;
   };
-
-  const oauthCode = `// Step 1: Redirect to authorization URL
-const authUrl = \`https://sdk-gateway.urisocial.com/oauth/authorize?client_id=\${CLIENT_ID}&redirect_uri=\${REDIRECT_URI}&response_type=code&scope=posts.read posts.write\`;
-
-window.location.href = authUrl;
-
-// Step 2: Handle callback and exchange code
-const code = new URLSearchParams(window.location.search).get('code');
-
-const response = await fetch('https://sdk-gateway.urisocial.com/oauth/token', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    grant_type: 'authorization_code',
-    code: code,
-    client_id: CLIENT_ID,
-    client_secret: CLIENT_SECRET,
-    redirect_uri: REDIRECT_URI
-  })
-});
-
-const { access_token } = await response.json();`;
 
   const copyToClipboard = async (text: string, setter: (value: boolean) => void) => {
     await navigator.clipboard.writeText(text);
@@ -75,8 +55,9 @@ const { access_token } = await response.json();`;
           Authentication
         </h1>
         <p className="text-base md:text-lg text-gray-600 mb-6 leading-relaxed">
-          Learn how to authenticate your requests using API keys and OAuth 2.0.
-          URI Social SDK supports both methods for maximum flexibility.
+          Every request to URI Social is authenticated with a single API key, sent via the
+          <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono mx-1">X-API-Key</code>
+          header. The SDK handles this for you automatically.
         </p>
       </div>
 
@@ -100,7 +81,7 @@ const { access_token } = await response.json();`;
             <ol className="space-y-2.5">
               {[
                 'Log in to your URI Social dashboard',
-                'Navigate to Settings → API Keys',
+                'Navigate to the API Keys page in your dashboard',
                 'Click "Generate New API Key"',
                 'Copy and store your API key securely',
               ].map((step, index) => (
@@ -181,111 +162,50 @@ const { access_token } = await response.json();`;
         </Card>
       </div>
 
-      {/* OAuth 2.0 */}
+      {/* Multi-Tenant / End-User Context */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-9 h-9 rounded-lg flex items-center justify-center shadow-md" style={{ backgroundColor: '#CD1B78' }}>
             <Shield className="w-4 h-4 text-white" />
           </div>
-          <h2 className="text-2xl font-semibold text-gray-900">OAuth 2.0 Authentication</h2>
+          <h2 className="text-2xl font-semibold text-gray-900">Multi-Tenant Applications</h2>
         </div>
 
         <Card className="!ring-1 !ring-gray-100 bg-white shadow-sm mb-6">
           <CardHeader className="pb-3.5">
-            <CardTitle className="text-xl font-semibold">OAuth Flow</CardTitle>
+            <CardTitle className="text-xl font-semibold">End-User Isolation</CardTitle>
             <CardDescription className="text-gray-600 text-[14px] mt-0.5">
-              For applications that need user-specific access
+              If you're building a SaaS product on top of URI Social, set an end-user ID so each of your
+              users gets an isolated brand profile — all under your single API key
             </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ol className="space-y-3">
-              {[
-                {
-                  title: 'Create OAuth Application',
-                  description: 'Register your app in the dashboard to get client credentials',
-                },
-                {
-                  title: 'Request Authorization',
-                  description: 'Redirect users to the OAuth authorization URL',
-                },
-                {
-                  title: 'Handle Callback',
-                  description: 'Receive authorization code in the callback URL',
-                },
-                {
-                  title: 'Exchange for Token',
-                  description: 'Exchange authorization code for access token',
-                },
-              ].map((step, index) => (
-                <li key={index} className="p-3 rounded-lg bg-gray-50">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#CD1B78' }}>
-                      <span className="text-white text-xs font-bold">{index + 1}</span>
-                    </div>
-                    <div>
-                      <p className="text-gray-900 text-[15px] font-semibold mb-0.5">{step.title}</p>
-                      <p className="text-gray-600 text-[14px] leading-snug">{step.description}</p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </CardContent>
-        </Card>
-
-        <Card className="!ring-1 !ring-gray-100 bg-white shadow-sm">
-          <CardHeader className="pb-3.5">
-            <CardTitle className="text-xl font-semibold">OAuth Implementation</CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <Box sx={{ backgroundColor: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', overflow: 'hidden' }}>
               <Box sx={{ p: 3, backgroundColor: '#FAFAFA', position: 'relative' }}>
-                <IconButton
-                  onClick={() => copyToClipboard(oauthCode, setCopiedOAuth)}
-                  sx={{
-                    position: 'absolute',
-                    top: 12,
-                    right: 12,
-                    color: copiedOAuth ? '#10B981' : '#6B7280',
-                    '&:hover': { backgroundColor: 'rgba(0,0,0,0.05)' }
-                  }}
-                >
-                  {copiedOAuth ? <Check size={18} /> : <Copy size={18} />}
-                </IconButton>
-                <pre style={{ margin: 0, fontFamily: 'monospace', fontSize: '14px', color: '#1a1a1a', whiteSpace: 'pre-wrap', paddingRight: '40px' }}>
-                  {oauthCode}
+                <pre style={{ margin: 0, fontFamily: 'monospace', fontSize: '14px', color: '#1a1a1a', whiteSpace: 'pre-wrap' }}>
+{`const client = new URISocial({
+  apiKey: 'YOUR_API_KEY',
+  endUserId: currentUser.id  // isolates brand profiles per end-user
+});
+
+// Switch end-users dynamically
+client.setEndUserId('user-456');`}
                 </pre>
               </Box>
             </Box>
           </CardContent>
         </Card>
-      </div>
 
-      {/* Token Management */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold text-gray-900 mb-5">Token Management</h2>
-
-        <Card className="!ring-1 !ring-gray-100 bg-white shadow-sm">
+        <Card className="!ring-1 !ring-blue-100 bg-blue-50 shadow-sm">
           <CardContent className="p-5">
-            <div className="space-y-4">
-              <div className="p-3 rounded-lg bg-gray-50">
-                <div className="flex items-start gap-3">
-                  <Lock className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: '#CD1B78' }} />
-                  <div>
-                    <p className="text-gray-900 text-[15px] font-semibold mb-1">Access Tokens</p>
-                    <p className="text-gray-600 text-[14px] leading-snug">Valid for 1 hour. Use for authenticating API requests.</p>
-                  </div>
-                </div>
-              </div>
-              <div className="p-3 rounded-lg bg-gray-50">
-                <div className="flex items-start gap-3">
-                  <Lock className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: '#CD1B78' }} />
-                  <div>
-                    <p className="text-gray-900 text-[15px] font-semibold mb-1">Refresh Tokens</p>
-                    <p className="text-gray-600 text-[14px] leading-snug">Valid for 30 days. Use to obtain new access tokens without re-authentication.</p>
-                  </div>
-                </div>
-              </div>
+            <div className="flex items-start gap-3">
+              <Lock className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <p className="text-gray-700 text-[15px] leading-snug">
+                Every request is authenticated with your single API key — <code className="text-xs bg-white px-1.5 py-0.5 rounded font-mono">endUserId</code> and{' '}
+                <code className="text-xs bg-white px-1.5 py-0.5 rounded font-mono">workspaceId</code> are additional context sent alongside it
+                (as <code className="text-xs bg-white px-1.5 py-0.5 rounded font-mono">X-End-User-ID</code> / <code className="text-xs bg-white px-1.5 py-0.5 rounded font-mono">X-Workspace-ID</code> headers),
+                not a separate authentication mechanism.
+              </p>
             </div>
           </CardContent>
         </Card>

@@ -3,7 +3,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, AlertCircle, Copy, Check } from 'lucide-react';
-import Link from 'next/link';
 import { Box, Tab, Tabs, IconButton } from '@mui/material';
 import { useState } from 'react';
 
@@ -13,51 +12,49 @@ export default function ErrorHandlingPage() {
   const [copiedHandling, setCopiedHandling] = useState(false);
 
   const formatCode = `{
-  "error": {
-    "code": "invalid_request",
-    "message": "Missing required parameter: content",
-    "details": {
-      "field": "content",
-      "requirement": "Content is required for post creation"
-    }
-  }
+  "detail": "Insufficient credits. Please upgrade your plan."
 }`;
 
   const getHandlingCode = () => {
     if (handlingTab === 'javascript') {
-      return `try {
-  const post = await client.posts.create({
-    content: 'Hello World',
+      return `import { AuthenticationError, RateLimitError, InsufficientCreditsError } from '@urisocial/sdk';
+
+try {
+  const content = await client.content.generate({
+    seedContent: 'Hello World',
     platforms: ['instagram']
   });
-  console.log('Success:', post);
+  console.log('Success:', content);
 } catch (error) {
-  if (error.status === 401) {
+  if (error instanceof AuthenticationError) {
     console.error('Authentication failed. Check your API key.');
-  } else if (error.status === 429) {
-    console.error('Rate limit exceeded. Please retry later.');
-  } else if (error.status >= 500) {
+  } else if (error instanceof RateLimitError) {
+    console.error(\`Rate limit exceeded. Retry after \${error.retryAfter}ms\`);
+  } else if (error instanceof InsufficientCreditsError) {
+    console.error(\`Out of credits (\${error.creditsRemaining} remaining). \${error.upgradeUrl}\`);
+  } else if (error.statusCode && error.statusCode >= 500) {
     console.error('Server error. Please try again.');
   } else {
     console.error('Error:', error.message);
   }
 }`;
     }
-    return `try:
-    post = client.posts.create(
-        content='Hello World',
+    return `from urisocial import AuthenticationError, RateLimitError, InsufficientCreditsError
+
+try:
+    content = client.content.generate(
+        seed_content='Hello World',
         platforms=['instagram']
     )
-    print('Success:', post)
-except URISocialError as error:
-    if error.status_code == 401:
-        print('Authentication failed. Check your API key.')
-    elif error.status_code == 429:
-        print('Rate limit exceeded. Please retry later.')
-    elif error.status_code >= 500:
-        print('Server error. Please try again.')
-    else:
-        print('Error:', error.message)`;
+    print('Success:', content)
+except AuthenticationError:
+    print('Authentication failed. Check your API key.')
+except RateLimitError as error:
+    print(f'Rate limit exceeded. Retry after {error.retry_after}s')
+except InsufficientCreditsError as error:
+    print(f'Out of credits: {error}')
+except Exception as error:
+    print('Error:', error)`;
   };
 
   const copyToClipboard = async (text: string, setter: (value: boolean) => void) => {
@@ -87,6 +84,7 @@ except URISocialError as error:
             { code: '401', type: 'Client Error', desc: 'Unauthorized - Invalid or missing API key' },
             { code: '403', type: 'Client Error', desc: 'Forbidden - Insufficient permissions' },
             { code: '404', type: 'Client Error', desc: 'Not Found - Resource not found' },
+            { code: '402', type: 'Client Error', desc: 'Payment Required - Insufficient generation credits' },
             { code: '429', type: 'Client Error', desc: 'Too Many Requests - Rate limit exceeded' },
             { code: '500', type: 'Server Error', desc: 'Internal Server Error - Something went wrong' },
           ].map((error) => (
@@ -203,9 +201,9 @@ except URISocialError as error:
             If you're experiencing persistent errors, contact our support team for assistance.
           </p>
           <Button asChild size="lg" className="h-11 px-7 text-[15px] font-semibold shadow-md hover:shadow-lg transition-all" style={{ backgroundColor: '#CD1B78', color: 'white' }}>
-            <Link href="/support">
+            <a href="mailto:support@urisocial.com">
               Contact Support <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
+            </a>
           </Button>
         </CardContent>
       </Card>

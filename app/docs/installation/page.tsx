@@ -133,7 +133,7 @@ function App() {
               <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-gray-700 text-[15px] leading-snug mb-2">
-                  <strong>Requirements:</strong> Node.js 16.x or higher
+                  <strong>Requirements:</strong> Node.js 18.x or higher
                 </p>
                 <p className="text-gray-600 text-[14px] leading-snug">
                   TypeScript types are included automatically. No need for @types packages.

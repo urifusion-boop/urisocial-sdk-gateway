@@ -5,45 +5,27 @@ import { Sparkles, Plus, Bug, Zap, Shield } from 'lucide-react';
 export default function ChangelogPage() {
   const releases = [
     {
-      version: '2.1.0',
-      date: 'May 20, 2026',
+      version: '3.1.0',
       isNew: true,
       changes: [
-        { type: 'feature', text: 'Added support for Instagram Reels API' },
-        { type: 'feature', text: 'New webhook event types for story posts' },
-        { type: 'improvement', text: 'Improved rate limiting with automatic retry logic' },
-        { type: 'improvement', text: 'Enhanced error messages with detailed context' },
-        { type: 'fix', text: 'Fixed video upload timeout issues for large files' },
-      ],
-    },
-    {
-      version: '2.0.5',
-      date: 'May 10, 2026',
-      changes: [
-        { type: 'feature', text: 'Added LinkedIn carousel post support' },
-        { type: 'improvement', text: 'Optimized media upload performance (40% faster)' },
-        { type: 'fix', text: 'Fixed Twitter thread ordering inconsistency' },
-        { type: 'security', text: 'Updated OAuth 2.0 token refresh mechanism' },
+        { type: 'feature', text: 'Multi-tenant end-user support: setEndUserId() isolates brand profiles per end-user for SaaS platforms built on URI Social' },
+        { type: 'feature', text: 'Agency resource for multi-brand agency management' },
+        { type: 'feature', text: 'Custom Guides resource for visual brand guide management' },
+        { type: 'feature', text: 'Canvas Editor resource for layered document/canvas editing' },
       ],
     },
     {
       version: '2.0.0',
-      date: 'April 28, 2026',
       changes: [
-        { type: 'feature', text: 'Complete API redesign with RESTful endpoints' },
-        { type: 'feature', text: 'Added batch operations for bulk posting' },
-        { type: 'feature', text: 'New analytics API with advanced metrics' },
-        { type: 'improvement', text: 'Reduced API response times by 60%' },
-        { type: 'breaking', text: 'Deprecated v1 API endpoints (migration guide available)' },
+        { type: 'feature', text: 'Multi-tenant workspace support: setWorkspaceId() and the workspaces / clients resources' },
+        { type: 'feature', text: 'Per-request workspace overrides on content generation, image generation, and publish requests' },
       ],
     },
     {
-      version: '1.9.2',
-      date: 'April 15, 2026',
+      version: '1.x',
       changes: [
-        { type: 'improvement', text: 'Added support for Facebook video posts' },
-        { type: 'fix', text: 'Resolved Instagram caption character limit bug' },
-        { type: 'fix', text: 'Fixed timezone handling in scheduled posts' },
+        { type: 'feature', text: 'Core SDK: content generation, drafts, images, connections, publishing, brand profile, analytics, calendar, video, blog, and auto-generate resources' },
+        { type: 'feature', text: 'Automatic retry with exponential backoff for rate-limited and server-error responses' },
       ],
     },
   ];
@@ -106,17 +88,14 @@ export default function ChangelogPage() {
             }
           >
             <CardHeader className="pb-4">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                  <CardTitle className="text-2xl font-semibold text-gray-900">v{release.version}</CardTitle>
-                  {release.isNew && (
-                    <Badge className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm" style={{ backgroundColor: '#CD1B78' }}>
-                      <Sparkles className="w-3.5 h-3.5" />
-                      Latest
-                    </Badge>
-                  )}
-                </div>
-                <span className="text-[14px] text-gray-500 font-medium">{release.date}</span>
+              <div className="flex items-center gap-3">
+                <CardTitle className="text-2xl font-semibold text-gray-900">v{release.version}</CardTitle>
+                {release.isNew && (
+                  <Badge className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm" style={{ backgroundColor: '#CD1B78' }}>
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Latest
+                  </Badge>
+                )}
               </div>
             </CardHeader>
             <CardContent className="pt-0">
@@ -140,31 +119,6 @@ export default function ChangelogPage() {
         ))}
       </div>
 
-      {/* Subscribe CTA */}
-      <Card className="!ring-1 !ring-pink-100 bg-pink-50 shadow-sm">
-        <CardContent className="p-8 text-center">
-          <div className="w-14 h-14 rounded-xl mx-auto mb-5 flex items-center justify-center shadow-md" style={{ backgroundColor: '#CD1B78' }}>
-            <Sparkles className="w-7 h-7 text-white" />
-          </div>
-          <h3 className="text-2xl font-semibold text-gray-900 mb-3">Stay Updated</h3>
-          <p className="text-[15px] text-gray-600 mb-6 max-w-2xl mx-auto leading-relaxed">
-            Get notified about new releases, features, and important updates delivered straight to your inbox.
-          </p>
-          <div className="flex gap-3 max-w-lg mx-auto flex-col sm:flex-row">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all text-[15px]"
-            />
-            <button
-              className="px-6 py-2.5 text-white rounded-lg font-semibold text-[15px] shadow-md hover:shadow-lg transition-all hover:scale-105 whitespace-nowrap"
-              style={{ backgroundColor: '#CD1B78' }}
-            >
-              Subscribe
-            </button>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

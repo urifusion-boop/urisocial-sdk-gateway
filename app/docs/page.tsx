@@ -21,7 +21,7 @@ export default function DocsPage() {
     {
       icon: Shield,
       title: 'Authentication',
-      description: 'Secure your app with OAuth 2.0 authentication',
+      description: 'Secure your app with API key authentication',
       href: '/docs/authentication',
     },
     {
@@ -94,7 +94,7 @@ export default function DocsPage() {
             <div>
               <CardTitle className="text-xl font-semibold">What's New</CardTitle>
               <CardDescription className="text-gray-600 text-[14px] mt-0.5">
-                Latest features and improvements in v2.1.0
+                Latest features and improvements in v3.1.0
               </CardDescription>
             </div>
           </div>
@@ -105,19 +105,19 @@ export default function DocsPage() {
               <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: '#CD1B78' }}>
                 <span className="text-white text-[10px] font-bold">1</span>
               </div>
-              <span className="text-gray-700 text-[15px] leading-snug">Added support for Instagram Reels API</span>
+              <span className="text-gray-700 text-[15px] leading-snug">Multi-tenant end-user support via setEndUserId() for SaaS platforms</span>
             </li>
             <li className="flex items-start gap-2.5 p-2.5 rounded-md hover:bg-pink-50 transition-colors">
               <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: '#CD1B78' }}>
                 <span className="text-white text-[10px] font-bold">2</span>
               </div>
-              <span className="text-gray-700 text-[15px] leading-snug">Improved rate limiting with automatic retry</span>
+              <span className="text-gray-700 text-[15px] leading-snug">New Agency, Custom Guides, and Canvas Editor resources</span>
             </li>
             <li className="flex items-start gap-2.5 p-2.5 rounded-md hover:bg-pink-50 transition-colors">
               <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: '#CD1B78' }}>
                 <span className="text-white text-[10px] font-bold">3</span>
               </div>
-              <span className="text-gray-700 text-[15px] leading-snug">New webhook event types for real-time updates</span>
+              <span className="text-gray-700 text-[15px] leading-snug">Automatic retry with exponential backoff for rate-limited and server-error requests</span>
             </li>
           </ul>
           <Button asChild variant="outline" className="border hover:border-pink-300 hover:bg-pink-50 h-9 text-[14px]" size="default">

@@ -10,71 +10,46 @@ import { useState } from 'react';
 export default function BestPracticesPage() {
   const [copied, setCopied] = useState(false);
 
-  const productionCode = `import { URISocialSDK } from '@urisocial/sdk';
+  const productionCode = `import { URISocial, AuthenticationError, InsufficientCreditsError } from '@urisocial/sdk';
 
-// Initialize with environment variable
-const client = new URISocialSDK({
+// Initialize with environment variables. The SDK already retries
+// rate-limited and server-error requests automatically (3 attempts,
+// exponential backoff) — you don't need to reimplement that loop.
+const client = new URISocial({
   apiKey: process.env.URISOCIAL_API_KEY,
-  baseURL: process.env.URISOCIAL_BASE_URL,
+  baseUrl: process.env.URISOCIAL_BASE_URL,
   timeout: 30000,
-  retries: 3,
+  retryConfig: { maxRetries: 3 },
 });
 
-// Production-ready post creation with error handling
-async function createPost(data) {
+async function generatePost(data) {
   // Validate input
-  if (!data.content || data.content.length === 0) {
-    throw new Error('Content is required');
+  if (!data.seedContent) {
+    throw new Error('seedContent is required');
   }
 
-  let retries = 0;
-  const maxRetries = 3;
+  try {
+    const content = await client.content.generate({
+      seedContent: data.seedContent,
+      platforms: data.platforms,
+    });
 
-  while (retries < maxRetries) {
-    try {
-      const post = await client.posts.create({
-        content: data.content,
-        platforms: data.platforms,
-        scheduled_at: data.scheduledAt,
-      });
+    console.log('Content generated successfully:', content);
+    return content;
 
-      // Log success
-      console.log(\`Post created successfully: \${post.id}\`);
-      return post;
-
-    } catch (error) {
-      // Handle rate limiting
-      if (error.status === 429) {
-        const resetTime = error.headers['x-ratelimit-reset'];
-        const waitTime = Math.max(resetTime - Date.now(), 1000);
-
-        console.log(\`Rate limit hit. Waiting \${waitTime}ms\`);
-        await new Promise(resolve => setTimeout(resolve, waitTime));
-        retries++;
-        continue;
-      }
-
-      // Handle authentication errors
-      if (error.status === 401) {
-        console.error('Authentication failed. Check API key.');
-        throw new Error('Invalid API credentials');
-      }
-
-      // Handle server errors with retry
-      if (error.status >= 500 && retries < maxRetries) {
-        const backoff = Math.pow(2, retries) * 1000;
-        console.log(\`Server error. Retrying in \${backoff}ms\`);
-        await new Promise(resolve => setTimeout(resolve, backoff));
-        retries++;
-        continue;
-      }
-
-      // Re-throw other errors
-      throw error;
+  } catch (error) {
+    if (error instanceof AuthenticationError) {
+      console.error('Authentication failed. Check API key.');
+      throw new Error('Invalid API credentials');
     }
-  }
 
-  throw new Error('Max retries exceeded');
+    if (error instanceof InsufficientCreditsError) {
+      console.error(\`Out of credits (\${error.creditsRemaining} remaining).\`);
+    }
+
+    // Any other error (already retried by the SDK where appropriate)
+    throw error;
+  }
 }`;
 
   const copyToClipboard = async (text: string, setter: (value: boolean) => void) => {
@@ -115,7 +90,7 @@ async function createPost(data) {
           color: '#CD1B78',
           practices: [
             'Cache responses where appropriate to reduce API calls',
-            'Use batch endpoints when processing multiple items',
+            'Reuse a single client instance rather than creating a new one per request',
             'Implement request debouncing for user-triggered actions',
             'Monitor and respect rate limit headers',
             'Use webhooks instead of polling for real-time updates',

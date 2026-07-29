@@ -17,30 +17,48 @@ export default function WebhooksPage() {
 
   const getCreateCode = () => {
     if (createTab === 'javascript') {
-      return `const webhook = await client.webhooks.create({
-  url: 'https://your-app.com/webhooks/urisocial',
-  events: ['post.created', 'post.published', 'post.failed'],
-  secret: 'your_webhook_secret'
+      return `// Webhooks are managed via the Gateway API directly (not through
+// the content-generation SDK client) — or from your dashboard at
+// /dashboard/webhooks.
+const response = await fetch('https://sdk-gateway.urisocial.com/api/v1/webhooks', {
+  method: 'POST',
+  headers: {
+    'Authorization': \`Bearer \${YOUR_SESSION_TOKEN}\`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    url: 'https://your-app.com/webhooks/urisocial',
+    description: 'Production webhook',
+    events: ['payment.succeeded', 'quota.warning', 'api_key.revoked']
+  })
 });
 
+const webhook = await response.json();
 console.log('Webhook created:', webhook.id);`;
     }
     if (createTab === 'python') {
-      return `webhook = client.webhooks.create(
-    url='https://your-app.com/webhooks/urisocial',
-    events=['post.created', 'post.published', 'post.failed'],
-    secret='your_webhook_secret'
+      return `import requests
+
+response = requests.post(
+    'https://sdk-gateway.urisocial.com/api/v1/webhooks',
+    headers={'Authorization': f'Bearer {YOUR_SESSION_TOKEN}'},
+    json={
+        'url': 'https://your-app.com/webhooks/urisocial',
+        'description': 'Production webhook',
+        'events': ['payment.succeeded', 'quota.warning', 'api_key.revoked'],
+    },
 )
 
-print(f'Webhook created: {webhook.id}')`;
+webhook = response.json()
+print('Webhook created:', webhook['id'])`;
     }
     return `curl -X POST https://sdk-gateway.urisocial.com/api/v1/webhooks \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Authorization: Bearer YOUR_SESSION_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '{
     "url": "https://your-app.com/webhooks/urisocial",
-    "events": ["post.created", "post.published"],
-    "secret": "your_webhook_secret"
+    "description": "Production webhook",
+    "events": ["payment.succeeded", "quota.warning", "api_key.revoked"]
   }'`;
   };
 
@@ -60,7 +78,7 @@ function verifyWebhookSignature(payload, signature, secret) {
 
 // In your webhook endpoint
 app.post('/webhooks/urisocial', (req, res) => {
-  const signature = req.headers['x-urisocial-signature'];
+  const signature = req.headers['x-webhook-signature'];
   const payload = JSON.stringify(req.body);
 
   if (!verifyWebhookSignature(payload, signature, WEBHOOK_SECRET)) {
@@ -87,7 +105,7 @@ def verify_webhook_signature(payload, signature, secret):
 # In your webhook endpoint
 @app.route('/webhooks/urisocial', methods=['POST'])
 def webhook():
-    signature = request.headers.get('X-URISocial-Signature')
+    signature = request.headers.get('X-Webhook-Signature')
     payload = request.get_data(as_text=True)
 
     if not verify_webhook_signature(payload, signature, WEBHOOK_SECRET):
@@ -100,23 +118,22 @@ def webhook():
   };
 
   const payloadCode = `{
-  "id": "evt_1234567890",
-  "type": "post.published",
+  "id": "665f1a2b3c4d5e6f7a8b9c0d",
+  "event": "payment.succeeded",
   "created_at": "2026-05-22T10:30:00Z",
   "data": {
-    "post_id": "post_abc123",
-    "content": "Hello from URI Social!",
-    "platforms": ["instagram", "twitter"],
-    "status": "published",
-    "published_at": "2026-05-22T10:30:00Z"
+    "transaction_ref": "SDKGTW_abc12345_STARTER_MONTHLY_NGN_1747900200",
+    "plan_tier": "starter",
+    "billing_interval": "monthly",
+    "amount": 75000,
+    "currency": "NGN"
   }
 }`;
 
-  const testCode = `await client.webhooks.test('webhook_id', {
-  event: 'post.published'
-});
+  const testCode = `curl -X POST https://sdk-gateway.urisocial.com/api/v1/webhooks/{webhook_id}/test \\
+  -H "Authorization: Bearer YOUR_SESSION_TOKEN"
 
-// Your endpoint will receive a test payload`;
+// Sends a test api_key.created event to verify your endpoint`;
 
   const copyToClipboard = async (text: string, setter: (value: boolean) => void) => {
     await navigator.clipboard.writeText(text);
@@ -139,12 +156,20 @@ def webhook():
         <h2 className="text-2xl font-semibold text-gray-900 mb-5">Available Events</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[
-            { event: 'post.created', description: 'Triggered when a new post is created' },
-            { event: 'post.published', description: 'Triggered when a post is successfully published' },
-            { event: 'post.failed', description: 'Triggered when post publishing fails' },
-            { event: 'post.deleted', description: 'Triggered when a post is deleted' },
-            { event: 'account.connected', description: 'Triggered when a social account is connected' },
-            { event: 'account.disconnected', description: 'Triggered when a social account is removed' },
+            { event: 'api_key.created', description: 'Triggered when a new API key is created' },
+            { event: 'api_key.rotated', description: 'Triggered when an API key is rotated' },
+            { event: 'api_key.revoked', description: 'Triggered when an API key is revoked' },
+            { event: 'api_key.expired', description: 'Triggered when an API key expires' },
+            { event: 'api_key.expiring_soon', description: 'Triggered 7 days before an API key expires' },
+            { event: 'rate_limit.exceeded', description: 'Triggered when your hourly/daily request rate limit is exceeded' },
+            { event: 'quota.warning', description: 'Triggered at 80% of your monthly credit quota' },
+            { event: 'quota.exceeded', description: 'Triggered when your monthly credit quota is exceeded' },
+            { event: 'payment.succeeded', description: 'Triggered when a subscription payment completes successfully' },
+            { event: 'payment.failed', description: 'Triggered when a subscription payment fails' },
+            { event: 'subscription.updated', description: 'Triggered when your subscription plan changes' },
+            { event: 'subscription.cancelled', description: 'Triggered when your subscription is cancelled' },
+            { event: 'security.suspicious_activity', description: 'Triggered when suspicious account activity is detected' },
+            { event: 'security.ip_blocked', description: 'Triggered when a request from a non-whitelisted IP is blocked' },
           ].map((item) => (
             <Card key={item.event} className="!ring-1 !ring-gray-100 hover:!ring-pink-200 hover:shadow-sm transition-all duration-200 bg-white">
               <CardContent className="p-4">
@@ -316,11 +341,9 @@ def webhook():
             </p>
             <ul className="space-y-2.5">
               {[
-                'Immediate retry',
                 'Retry after 5 minutes',
                 'Retry after 30 minutes',
-                'Retry after 2 hours',
-                'Final retry after 6 hours',
+                'Final retry after 2 hours',
               ].map((retry, index) => (
                 <li key={index} className="flex items-start gap-2.5 p-2.5 rounded-md bg-gray-50">
                   <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ backgroundColor: '#CD1B78' }}>

@@ -10,20 +10,18 @@ import { useState } from 'react';
 export default function RateLimitingPage() {
   const [copied, setCopied] = useState(false);
 
-  const code = `async function makeRequestWithRetry() {
-  try {
-    const response = await client.posts.create({ /* ... */ });
-    return response;
-  } catch (error) {
-    if (error.status === 429) {
-      const resetTime = error.headers['x-ratelimit-reset'];
-      const waitTime = resetTime - Date.now();
+  const code = `// The SDK already retries rate-limited (429) and server-error requests
+// automatically with exponential backoff — up to 3 attempts by default.
+// You only need to handle RateLimitError if you want custom behavior:
 
-      console.log(\`Rate limit exceeded. Retrying in \${waitTime}ms\`);
-      await new Promise(resolve => setTimeout(resolve, waitTime));
+import { RateLimitError } from '@urisocial/sdk';
 
-      return makeRequestWithRetry();
-    }
+try {
+  const content = await client.content.generate({ /* ... */ });
+} catch (error) {
+  if (error instanceof RateLimitError) {
+    console.log(\`Rate limited. Retry after \${error.retryAfter}ms\`);
+  } else {
     throw error;
   }
 }`;
@@ -53,23 +51,39 @@ export default function RateLimitingPage() {
           <h2 className="text-2xl font-semibold text-gray-900">Rate Limits by Plan</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
           {[
-            { plan: 'Free', limit: '1,000', color: 'gray' },
-            { plan: 'Pro', limit: '10,000', color: 'blue' },
-            { plan: 'Enterprise', limit: 'Custom', color: 'purple' },
+            { plan: 'Free', hourly: '10', daily: '100', credits: '10' },
+            { plan: 'Starter', hourly: '5,000', daily: '50,000', credits: '150' },
+            { plan: 'Professional', hourly: '50,000', daily: '500,000', credits: '800' },
+            { plan: 'Enterprise', hourly: '1,000,000', daily: '10,000,000', credits: '5,000' },
           ].map((tier) => (
             <Card key={tier.plan} className="!ring-1 !ring-gray-100 bg-white shadow-sm">
               <CardHeader className="pb-3.5">
                 <CardTitle className="text-xl font-semibold">{tier.plan}</CardTitle>
               </CardHeader>
-              <CardContent className="pt-0">
-                <div className="text-3xl font-bold mb-2" style={{ color: '#CD1B78' }}>{tier.limit}</div>
-                <p className="text-gray-600 text-[14px]">requests per hour</p>
+              <CardContent className="pt-0 space-y-2">
+                <div>
+                  <div className="text-2xl font-bold" style={{ color: '#CD1B78' }}>{tier.hourly}</div>
+                  <p className="text-gray-600 text-[13px]">requests / hour</p>
+                </div>
+                <div>
+                  <div className="text-lg font-semibold text-gray-800">{tier.daily}</div>
+                  <p className="text-gray-600 text-[13px]">requests / day</p>
+                </div>
+                <div>
+                  <div className="text-lg font-semibold text-gray-800">{tier.credits}</div>
+                  <p className="text-gray-600 text-[13px]">generation credits / month</p>
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
+        <p className="text-gray-600 text-[14px] leading-relaxed">
+          Hourly/daily limits throttle raw request volume regardless of plan. Generation credits are
+          separate: only AI-generation actions consume them, and paid tiers allow metered overage
+          beyond the included amount rather than hard-blocking (Free tier hard-blocks at its credit limit).
+        </p>
       </div>
 
       <div className="mb-8">
@@ -131,7 +145,7 @@ export default function RateLimitingPage() {
                 <li>• Implement exponential backoff for retries</li>
                 <li>• Cache responses when possible</li>
                 <li>• Monitor rate limit headers proactively</li>
-                <li>• Use batch endpoints to reduce request count</li>
+                <li>• Batch related work into fewer requests where possible</li>
               </ul>
             </div>
           </div>
@@ -142,10 +156,10 @@ export default function RateLimitingPage() {
         <CardContent className="p-8 text-center">
           <h2 className="text-2xl font-semibold text-gray-900 mb-3">Need Higher Limits?</h2>
           <p className="text-[15px] text-gray-600 mb-6 max-w-2xl mx-auto leading-relaxed">
-            Upgrade to Pro or Enterprise for higher rate limits and priority support.
+            Upgrade to Starter, Professional, or Enterprise for higher rate limits and priority support.
           </p>
           <Button asChild size="lg" className="h-11 px-7 text-[15px] font-semibold shadow-md hover:shadow-lg transition-all" style={{ backgroundColor: '#CD1B78', color: 'white' }}>
-            <Link href="/pricing">
+            <Link href="/dashboard/pricing">
               View Pricing <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>

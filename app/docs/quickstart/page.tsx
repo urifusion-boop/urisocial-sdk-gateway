@@ -18,80 +18,56 @@ export default function QuickStartPage() {
   const getInstallCode = () => {
     if (installTab === 'npm') return 'npm install @urisocial/sdk';
     if (installTab === 'yarn') return 'yarn add @urisocial/sdk';
-    if (installTab === 'pip') return 'pip install urisocial-sdk';
-    return 'composer require urisocial/sdk';
+    return 'pip install urisocial';
   };
 
   const getInitCode = () => {
     if (initTab === 'javascript') {
-      return `import { URISocialSDK } from '@urisocial/sdk';
+      return `import { URISocial } from '@urisocial/sdk';
 
-const client = new URISocialSDK({
+const client = new URISocial({
   apiKey: process.env.URISOCIAL_API_KEY
 });`;
     }
-    if (initTab === 'python') {
-      return `from urisocial import URISocialSDK
+    return `from urisocial import URISocial
 import os
 
-client = URISocialSDK(
+client = URISocial(
     api_key=os.environ.get('URISOCIAL_API_KEY')
 )`;
-    }
-    return `<?php
-require 'vendor/autoload.php';
-
-use URISocial\\SDK\\URISocialSDK;
-
-$client = new URISocialSDK([
-    'apiKey' => getenv('URISOCIAL_API_KEY')
-]);`;
   };
 
   const getRequestCode = () => {
     if (requestTab === 'javascript') {
-      return `async function publishPost() {
+      return `async function generatePost() {
   try {
-    const post = await client.posts.create({
-      content: 'Hello from URI Social SDK! 🚀',
-      platforms: ['instagram', 'twitter', 'facebook']
+    const content = await client.content.generate({
+      seedContent: 'Launch our new perfume line 🚀',
+      platforms: ['instagram', 'facebook'],
+      referenceImage: 'https://example.com/product.jpg'
     });
 
-    console.log('Success! Post ID:', post.id);
-    console.log('Status:', post.status);
+    console.log('Generated content:', content);
   } catch (error) {
     console.error('Error:', error.message);
   }
 }
 
-publishPost();`;
+generatePost();`;
     }
-    if (requestTab === 'python') {
-      return `def publish_post():
+    return `def generate_post():
     try:
-        post = client.posts.create(
-            content='Hello from URI Social SDK! 🚀',
-            platforms=['instagram', 'twitter', 'facebook']
+        content = client.content.generate(
+            seed_content='Launch our new perfume line 🚀',
+            platforms=['instagram', 'facebook'],
+            reference_image='https://example.com/product.jpg'
         )
 
-        print(f'Success! Post ID: {post.id}')
-        print(f'Status: {post.status}')
+        print('Generated content:', content)
     except Exception as error:
         print(f'Error: {error}')
 
-publish_post()`;
-    }
-    return `try {
-    $post = $client->posts->create([
-        'content' => 'Hello from URI Social SDK! 🚀',
-        'platforms' => ['instagram', 'twitter', 'facebook']
-    ]);
-
-    echo "Success! Post ID: {$post->id}\\n";
-    echo "Status: {$post->status}\\n";
-} catch (Exception $error) {
-    echo "Error: {$error->getMessage()}\\n";
-}`;
+generate_post()`;
   };
 
   const copyToClipboard = async (text: string, setter: (value: boolean) => void) => {
@@ -125,7 +101,7 @@ publish_post()`;
           <ul className="space-y-2.5">
             {[
               'A URI Social account (sign up for free)',
-              'Node.js 16+ or Python 3.8+ installed',
+              'Node.js 18+ or Python 3.8+ installed',
               'Your API key from the dashboard',
             ].map((item, index) => (
               <li key={index} className="flex items-start gap-2.5 p-2.5 rounded-md hover:bg-gray-50 transition-colors">
@@ -161,7 +137,6 @@ publish_post()`;
             <Tab label="npm" value="npm" />
             <Tab label="Yarn" value="yarn" />
             <Tab label="Python" value="pip" />
-            <Tab label="PHP" value="composer" />
           </Tabs>
 
           <Box sx={{ p: 3, backgroundColor: '#FAFAFA', minHeight: '60px', position: 'relative' }}>
@@ -211,7 +186,6 @@ publish_post()`;
           >
             <Tab label="JavaScript" value="javascript" />
             <Tab label="Python" value="python" />
-            <Tab label="PHP" value="php" />
           </Tabs>
 
           <Box sx={{ p: 3, backgroundColor: '#FAFAFA', position: 'relative' }}>
@@ -244,7 +218,7 @@ publish_post()`;
         </div>
 
         <p className="text-gray-600 text-[15px] mb-4 leading-relaxed">
-          Let's publish a simple post to multiple social platforms
+          Let's generate social media content for multiple platforms
         </p>
 
         <Box sx={{ backgroundColor: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', overflow: 'hidden' }}>
@@ -261,7 +235,6 @@ publish_post()`;
           >
             <Tab label="JavaScript" value="javascript" />
             <Tab label="Python" value="python" />
-            <Tab label="PHP" value="php" />
           </Tabs>
 
           <Box sx={{ p: 3, backgroundColor: '#FAFAFA', position: 'relative' }}>
@@ -291,7 +264,7 @@ publish_post()`;
           {[
             {
               title: 'Authentication',
-              description: 'Learn about API keys and OAuth 2.0',
+              description: 'Learn about API key authentication',
               href: '/docs/authentication',
               icon: Terminal,
             },
@@ -344,15 +317,10 @@ publish_post()`;
         <CardContent className="p-8 text-center">
           <h3 className="text-2xl font-bold text-gray-900 mb-3">Need Help?</h3>
           <p className="text-base text-gray-600 mb-6 max-w-xl mx-auto leading-relaxed">
-            Join our developer community or reach out to our support team for assistance.
+            Reach out to our support team for assistance.
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
             <Button asChild className="h-11 px-6 text-base font-semibold" style={{ backgroundColor: '#CD1B78', color: 'white' }}>
-              <a href="https://discord.gg/urisocial" target="_blank" rel="noopener noreferrer">
-                Join Discord
-              </a>
-            </Button>
-            <Button asChild variant="outline" className="h-11 px-6 text-base font-semibold border-gray-300">
               <a href="mailto:support@urisocial.com">
                 Contact Support
               </a>

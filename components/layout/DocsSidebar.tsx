@@ -86,8 +86,8 @@ const navigation: NavSection[] = [
         icon: Shield,
       },
       {
-        title: 'Endpoints',
-        href: '/docs/endpoints',
+        title: 'Webhooks',
+        href: '/docs/api/webhooks',
         icon: Code,
       },
       {
@@ -109,11 +109,11 @@ const navigation: NavSection[] = [
         title: 'Changelog',
         href: '/docs/changelog',
         icon: Sparkles,
-        badge: 'v2.1',
+        badge: 'v3.1',
       },
       {
         title: 'Support',
-        href: '/docs/support',
+        href: 'mailto:support@urisocial.com',
         icon: Users,
       },
     ],
