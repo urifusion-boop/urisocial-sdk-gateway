@@ -66,7 +66,7 @@ interface SubscriptionData {
   base_price_ngn?: number;
   base_price_usd?: number;
   currency?: string;
-  monthly_requests: number;
+  monthly_credits: number;
   cancel_at_period_end: boolean;
 }
 
@@ -74,9 +74,11 @@ interface UsageData {
   total_requests: number;
   successful_requests: number;
   failed_requests: number;
-  included_requests: number;
-  overage_requests: number;
-  overage_cost_ngn: number;
+  total_credits: number;
+  included_credits: number;
+  overage_credits: number;
+  overage_cost: number;
+  currency: string;
   percentage_used: number;
   period_start: string;
   period_end: string;
@@ -86,6 +88,7 @@ interface Invoice {
   id: string;
   invoice_number: string;
   total_ngn: number;
+  currency: string;
   status: string;
   issued_at: string;
   due_date: string;
@@ -288,9 +291,9 @@ export default function BillingPage() {
               <div>
                 <p style={{ fontSize: 11, color: "#999", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.5px" }}>Quota</p>
                 <p style={{ fontSize: 24, fontWeight: 800, color: "#111", margin: 0, letterSpacing: "-0.5px" }}>
-                  {sub.monthly_requests?.toLocaleString() || 0}
+                  {sub.monthly_credits?.toLocaleString() || 0}
                 </p>
-                <p style={{ fontSize: 11, color: "#999", marginTop: 2 }}>requests/month</p>
+                <p style={{ fontSize: 11, color: "#999", marginTop: 2 }}>credits/month</p>
               </div>
               <div>
                 <p style={{ fontSize: 11, color: "#999", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.5px" }}>Next Renewal</p>
@@ -371,12 +374,12 @@ export default function BillingPage() {
               marginBottom: 18
             }}>
               <div>
-                <p style={{ fontSize: 11, color: "#999", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.5px" }}>Total Requests</p>
+                <p style={{ fontSize: 11, color: "#999", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.5px" }}>Total Credits Used</p>
                 <p style={{ fontSize: 28, fontWeight: 800, color: "#111", margin: 0, letterSpacing: "-0.5px" }}>
-                  {usage.total_requests.toLocaleString()}
+                  {usage.total_credits.toLocaleString()}
                 </p>
                 <p style={{ fontSize: 11, color: "#666", marginTop: 3 }}>
-                  {usage.successful_requests.toLocaleString()} success, {usage.failed_requests.toLocaleString()} failed
+                  {usage.total_requests.toLocaleString()} requests ({usage.successful_requests.toLocaleString()} success, {usage.failed_requests.toLocaleString()} failed)
                 </p>
               </div>
               <div>
@@ -391,16 +394,16 @@ export default function BillingPage() {
                   {usage.percentage_used.toFixed(1)}%
                 </p>
                 <p style={{ fontSize: 11, color: "#666", marginTop: 3 }}>
-                  {usage.total_requests.toLocaleString()} / {usage.included_requests.toLocaleString()}
+                  {usage.total_credits.toLocaleString()} / {usage.included_credits.toLocaleString()} credits
                 </p>
               </div>
               <div>
                 <p style={{ fontSize: 11, color: "#999", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.5px" }}>Overage Cost</p>
                 <p style={{ fontSize: 28, fontWeight: 800, color: "#111", margin: 0, letterSpacing: "-0.5px" }}>
-                  ₦{usage.overage_cost_ngn.toLocaleString()}
+                  {usage.currency === "USD" ? "$" : "₦"}{usage.overage_cost.toLocaleString()}
                 </p>
                 <p style={{ fontSize: 11, color: "#666", marginTop: 3 }}>
-                  {usage.overage_requests.toLocaleString()} overage requests
+                  {usage.overage_credits.toLocaleString()} overage credits
                 </p>
               </div>
             </div>
@@ -530,7 +533,7 @@ export default function BillingPage() {
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <p style={{ fontSize: 16, fontWeight: 700, color: "#111", marginBottom: 3, margin: 0 }}>
-                        ₦{inv.total_ngn.toLocaleString()}
+                        {inv.currency === "USD" ? "$" : "₦"}{inv.total_ngn.toLocaleString()}
                       </p>
                       <button style={{
                         display: "inline-flex",

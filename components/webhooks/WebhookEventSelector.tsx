@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { WebhookEvent } from '@/lib/api/webhooks';
-import { Zap, Key, RefreshCw, XCircle, Calendar } from 'lucide-react';
+import { Zap, Key, RefreshCw, XCircle, Calendar, CreditCard, ShieldAlert } from 'lucide-react';
 
 interface WebhookEventSelectorProps {
   selectedEvents: WebhookEvent[];
@@ -38,6 +38,12 @@ const EVENT_CATEGORIES = {
       description: 'Triggered 7 days before key expiration',
       icon: Calendar,
     },
+    {
+      value: WebhookEvent.API_KEY_EXPIRED,
+      label: 'API Key Expired',
+      description: 'Triggered when an API key expires',
+      icon: XCircle,
+    },
   ],
   'Usage Events': [
     {
@@ -49,14 +55,54 @@ const EVENT_CATEGORIES = {
     {
       value: WebhookEvent.QUOTA_WARNING,
       label: 'Quota Warning',
-      description: 'Triggered at 80% and 95% quota usage',
+      description: 'Triggered at 80% of your monthly credit quota',
       icon: Zap,
     },
     {
       value: WebhookEvent.QUOTA_EXCEEDED,
       label: 'Quota Exceeded',
-      description: 'Triggered when monthly quota is exceeded',
+      description: 'Triggered when your monthly credit quota is exceeded',
       icon: Zap,
+    },
+  ],
+  'Billing Events': [
+    {
+      value: WebhookEvent.PAYMENT_SUCCEEDED,
+      label: 'Payment Succeeded',
+      description: 'Triggered when a subscription payment completes successfully',
+      icon: CreditCard,
+    },
+    {
+      value: WebhookEvent.PAYMENT_FAILED,
+      label: 'Payment Failed',
+      description: 'Triggered when a subscription payment fails',
+      icon: CreditCard,
+    },
+    {
+      value: WebhookEvent.SUBSCRIPTION_UPDATED,
+      label: 'Subscription Updated',
+      description: 'Triggered when your subscription plan changes',
+      icon: RefreshCw,
+    },
+    {
+      value: WebhookEvent.SUBSCRIPTION_CANCELLED,
+      label: 'Subscription Cancelled',
+      description: 'Triggered when your subscription is cancelled',
+      icon: XCircle,
+    },
+  ],
+  'Security Events': [
+    {
+      value: WebhookEvent.SUSPICIOUS_ACTIVITY,
+      label: 'Suspicious Activity',
+      description: 'Triggered when suspicious account activity is detected',
+      icon: ShieldAlert,
+    },
+    {
+      value: WebhookEvent.IP_BLOCKED,
+      label: 'IP Blocked',
+      description: 'Triggered when a request from a non-whitelisted IP is blocked',
+      icon: ShieldAlert,
     },
   ],
 };

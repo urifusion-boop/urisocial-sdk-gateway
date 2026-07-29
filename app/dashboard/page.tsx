@@ -94,17 +94,18 @@ export default function DashboardPage() {
 
   // Calculate stats from real data
   const activeKeys = data?.keys?.filter((k: any) => k.is_active).length || 0;
-  const totalRequests = data?.usage?.total_requests || 0;
-  const includedRequests = data?.usage?.included_requests || 0;
+  const totalCredits = data?.usage?.total_credits || 0;
+  const includedCredits = data?.usage?.included_credits || 0;
   const usagePercent = data?.usage?.percentage_used || 0;
   const planTier = data?.subscription?.plan_tier || 'free';
   const subscriptionStatus = data?.subscription?.status || 'active';
+  const currencySymbol = data?.usage?.currency === 'USD' ? '$' : '₦';
 
   const stats = [
     {
-      label: 'API Requests',
-      value: totalRequests.toLocaleString(),
-      change: includedRequests > 0 ? `${usagePercent.toFixed(1)}% of ${includedRequests.toLocaleString()}` : 'No limit',
+      label: 'Credits Used',
+      value: totalCredits.toLocaleString(),
+      change: includedCredits > 0 ? `${usagePercent.toFixed(1)}% of ${includedCredits.toLocaleString()}` : 'No limit',
       icon: Zap
     },
     {
@@ -121,8 +122,8 @@ export default function DashboardPage() {
     },
     {
       label: 'Overage Cost',
-      value: `₦${(data?.usage?.overage_cost_ngn || 0).toLocaleString()}`,
-      change: (data?.usage?.overage_requests ?? 0) > 0 ? `${data?.usage?.overage_requests?.toLocaleString() || 0} extra` : 'No overage',
+      value: `${currencySymbol}${(data?.usage?.overage_cost || 0).toLocaleString()}`,
+      change: (data?.usage?.overage_credits ?? 0) > 0 ? `${data?.usage?.overage_credits?.toLocaleString() || 0} extra credits` : 'No overage',
       icon: BarChart3
     },
   ];

@@ -50,8 +50,8 @@ interface PricingPlan {
   name: string;
   description: string;
   pricing: { monthly_ngn: number; yearly_ngn: number; monthly_usd: number; yearly_usd: number; yearly_discount: string };
-  quotas: { monthly_requests: number; hourly_rate_limit: number; daily_rate_limit: number; max_api_keys: number };
-  overage: { rate_per_1k_ngn: number; rate_per_1k_usd: number; allowed: boolean };
+  quotas: { monthly_credits: number; hourly_rate_limit: number; daily_rate_limit: number; max_api_keys: number };
+  overage: { rate_per_credit_ngn: number; rate_per_credit_usd: number; allowed: boolean };
   features: {
     ip_whitelisting: boolean;
     custom_rate_limits: boolean;
@@ -138,7 +138,7 @@ export default function PricingPage() {
 
   const getFeats = (p: PricingPlan) => {
     const f = [];
-    f.push(`${p.quotas.monthly_requests.toLocaleString()} requests/mo`);
+    f.push(`${p.quotas.monthly_credits.toLocaleString()} credits/mo`);
     f.push(`${p.quotas.max_api_keys} API key${p.quotas.max_api_keys > 1 ? 's' : ''}`);
     if (p.features.ip_whitelisting) f.push("IP whitelisting");
     if (p.features.webhook_notifications) f.push("Webhooks");
@@ -150,9 +150,9 @@ export default function PricingPage() {
     if (p.features.dedicated_infrastructure) f.push("Dedicated infra");
     if (p.features.sso_enabled) f.push("SSO");
     if (p.overage.allowed) {
-      const overageRate = currency === "USD" ? p.overage.rate_per_1k_usd : p.overage.rate_per_1k_ngn;
+      const overageRate = currency === "USD" ? p.overage.rate_per_credit_usd : p.overage.rate_per_credit_ngn;
       const symbol = currency === "USD" ? "$" : "₦";
-      f.push(`${symbol}${overageRate}/1K overage`);
+      f.push(`${symbol}${overageRate}/credit overage`);
     }
     return f;
   };
