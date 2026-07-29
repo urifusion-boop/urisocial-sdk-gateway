@@ -95,13 +95,55 @@ interface Invoice {
   paid_at?: string;
 }
 
+interface Payment {
+  id: string;
+  transaction_ref: string;
+  amount_ngn?: number;
+  amount_usd?: number;
+  currency: string;
+  status: string;
+  plan_tier: string;
+  billing_interval: string;
+  payment_method?: string;
+  created_at: string;
+  completed_at?: string;
+}
+
+interface PlanOption {
+  tier: string;
+  name: string;
+}
+
+interface UpgradeQuote {
+  current_plan: string;
+  new_plan: string;
+  currency: string;
+  prorated_amount: number;
+  unused_credit: number;
+  new_price: number;
+  remaining_days: number;
+}
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
+const PAID_TIERS = ["starter", "professional", "enterprise"];
+
 export default function BillingPage() {
   const [sub, setSub] = useState<SubscriptionData | null>(null);
   const [usage, setUsage] = useState<UsageData | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [plans, setPlans] = useState<PlanOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<"invoices" | "payments">("invoices");
+
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [upgradeTier, setUpgradeTier] = useState("");
+  const [upgradeInterval, setUpgradeInterval] = useState<"monthly" | "yearly">("monthly");
+  const [quote, setQuote] = useState<UpgradeQuote | null>(null);
+  const [quoting, setQuoting] = useState(false);
+  const [payingUpgrade, setPayingUpgrade] = useState(false);
+  const [upgradeError, setUpgradeError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -109,22 +151,27 @@ export default function BillingPage() {
 
   const fetchData = async () => {
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://sdk-gateway.urisocial.com';
-      const [subRes, usageRes, invoicesRes] = await Promise.all([
-        fetch(`${baseUrl}/api/v1/billing/subscription`, { credentials: "include" }),
-        fetch(`${baseUrl}/api/v1/billing/usage`, { credentials: "include" }),
-        fetch(`${baseUrl}/api/v1/billing/invoices?limit=10`, { credentials: "include" })
+      const [subRes, usageRes, invoicesRes, paymentsRes, plansRes] = await Promise.all([
+        fetch(`${BASE_URL}/api/v1/billing/subscription`, { credentials: "include" }),
+        fetch(`${BASE_URL}/api/v1/billing/usage`, { credentials: "include" }),
+        fetch(`${BASE_URL}/api/v1/billing/invoices?limit=10`, { credentials: "include" }),
+        fetch(`${BASE_URL}/api/v1/billing/payments?limit=10`, { credentials: "include" }),
+        fetch(`${BASE_URL}/api/v1/billing/plans`)
       ]);
 
-      const [subData, usageData, invoicesData] = await Promise.all([
+      const [subData, usageData, invoicesData, paymentsData, plansData] = await Promise.all([
         subRes.json(),
         usageRes.json(),
-        invoicesRes.json()
+        invoicesRes.json(),
+        paymentsRes.json(),
+        plansRes.json()
       ]);
 
       if (subData.success) setSub(subData.data);
       if (usageData.success) setUsage(usageData.data);
       if (invoicesData.success) setInvoices(invoicesData.data);
+      if (paymentsData.success) setPayments(paymentsData.data);
+      if (plansData.success) setPlans(plansData.data.map((p: any) => ({ tier: p.tier, name: p.name })));
     } catch (e) {
       console.error("Error fetching billing data:", e);
     } finally {
@@ -136,6 +183,71 @@ export default function BillingPage() {
   const handleRefresh = () => {
     setRefreshing(true);
     fetchData();
+  };
+
+  const openUpgradeModal = () => {
+    setUpgradeError(null);
+    setQuote(null);
+    const firstOther = PAID_TIERS.find(t => t !== sub?.plan_tier) || "starter";
+    setUpgradeTier(firstOther);
+    setUpgradeInterval((sub?.billing_interval as "monthly" | "yearly") || "monthly");
+    setShowUpgrade(true);
+  };
+
+  const fetchQuote = async (tier: string, interval: "monthly" | "yearly") => {
+    setQuoting(true);
+    setUpgradeError(null);
+    setQuote(null);
+    try {
+      const res = await fetch(`${BASE_URL}/api/v1/billing/subscription/upgrade`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ new_tier: tier, new_interval: interval })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setQuote(data.data);
+      } else {
+        setUpgradeError(data.detail || "Could not calculate upgrade cost");
+      }
+    } catch (e) {
+      console.error("Quote error:", e);
+      setUpgradeError("Could not calculate upgrade cost");
+    } finally {
+      setQuoting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showUpgrade && upgradeTier) {
+      fetchQuote(upgradeTier, upgradeInterval);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showUpgrade, upgradeTier, upgradeInterval]);
+
+  const handleConfirmUpgrade = async () => {
+    setPayingUpgrade(true);
+    setUpgradeError(null);
+    try {
+      const res = await fetch(`${BASE_URL}/api/v1/billing/subscription/upgrade/initialize-payment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ new_tier: upgradeTier, new_interval: upgradeInterval })
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = data.data.payment_url;
+      } else {
+        setUpgradeError(data.detail || "Failed to initialize payment");
+        setPayingUpgrade(false);
+      }
+    } catch (e) {
+      console.error("Upgrade payment error:", e);
+      setUpgradeError("An error occurred. Please try again.");
+      setPayingUpgrade(false);
+    }
   };
 
   const handleCancel = async () => {
@@ -305,8 +417,9 @@ export default function BillingPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: 6, justifyContent: "center" }}>
                 {sub.has_subscription && (
                   <>
-                    <Link href="/dashboard/pricing" style={{ textDecoration: "none" }}>
-                      <button style={{
+                    <button
+                      onClick={openUpgradeModal}
+                      style={{
                         width: "100%",
                         padding: "7px 14px",
                         border: "1px solid #d1d5db",
@@ -317,9 +430,8 @@ export default function BillingPage() {
                         fontWeight: 600,
                         cursor: "pointer"
                       }}>
-                        Change Plan
-                      </button>
-                    </Link>
+                      Change Plan
+                    </button>
                     {!sub.cancel_at_period_end ? (
                       <button
                         onClick={handleCancel}
@@ -535,21 +647,23 @@ export default function BillingPage() {
                       <p style={{ fontSize: 16, fontWeight: 700, color: "#111", marginBottom: 3, margin: 0 }}>
                         {inv.currency === "USD" ? "$" : "₦"}{inv.total_ngn.toLocaleString()}
                       </p>
-                      <button style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        padding: "4px 10px",
-                        border: "none",
-                        background: "transparent",
-                        color: BC,
-                        fontSize: 11,
-                        fontWeight: 600,
-                        cursor: "pointer"
-                      }}>
-                        <I n="download" s={12} />
-                        Download
-                      </button>
+                      <Link href={`/dashboard/billing/invoices/${inv.id}`} style={{ textDecoration: "none" }}>
+                        <button style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          padding: "4px 10px",
+                          border: "none",
+                          background: "transparent",
+                          color: BC,
+                          fontSize: 11,
+                          fontWeight: 600,
+                          cursor: "pointer"
+                        }}>
+                          <I n="download" s={12} />
+                          View / Download
+                        </button>
+                      </Link>
                     </div>
                   </div>
                 ))}
@@ -565,17 +679,160 @@ export default function BillingPage() {
             borderRadius: 12,
             padding: 24
           }}>
-            <div style={{
-              textAlign: "center",
-              padding: "40px 0",
-              color: "#999",
-              fontSize: 13
-            }}>
-              No payment history available
-            </div>
+            {payments.length === 0 ? (
+              <div style={{
+                textAlign: "center",
+                padding: "40px 0",
+                color: "#999",
+                fontSize: 13
+              }}>
+                No payment history available
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {payments.map(p => {
+                  const amount = p.currency === "USD" ? p.amount_usd : p.amount_ngn;
+                  const symbol = p.currency === "USD" ? "$" : "₦";
+                  const statusVariant = p.status === "completed" ? "paid" : p.status === "failed" ? "overdue" : "pending";
+                  return (
+                    <div
+                      key={p.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: 14,
+                        border: "1px solid #f0f0f0",
+                        borderRadius: 8
+                      }}
+                    >
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 3 }}>
+                          <p style={{ fontWeight: 600, color: "#111", fontSize: 13, margin: 0, textTransform: "capitalize" }}>
+                            {p.plan_tier} Plan - {p.billing_interval}
+                          </p>
+                          <Bd txt={p.status} v={statusVariant as any} />
+                        </div>
+                        <p style={{ fontSize: 11, color: "#666", margin: 0 }}>
+                          {p.transaction_ref} • {new Date(p.created_at).toLocaleDateString()}
+                          {p.payment_method && ` • ${p.payment_method}`}
+                        </p>
+                      </div>
+                      <p style={{ fontSize: 16, fontWeight: 700, color: "#111", margin: 0 }}>
+                        {symbol}{(amount || 0).toLocaleString()}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>
+
+      {showUpgrade && (
+        <div
+          style={{
+            position: "fixed", inset: 0, background: "rgba(0,0,0,.4)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            zIndex: 100, padding: 16
+          }}
+          onClick={() => !payingUpgrade && setShowUpgrade(false)}
+        >
+          <div
+            style={{ background: "#fff", borderRadius: 14, padding: 28, maxWidth: 420, width: "100%" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: "#111", marginBottom: 4 }}>Change Plan</h2>
+            <p style={{ fontSize: 12, color: "#666", marginBottom: 20 }}>
+              Switch tiers now — you'll only be charged the prorated difference for the rest of this billing period.
+            </p>
+
+            <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: 11, color: "#999", textTransform: "uppercase", display: "block", marginBottom: 4 }}>New Plan</label>
+                <select
+                  value={upgradeTier}
+                  onChange={(e) => setUpgradeTier(e.target.value)}
+                  disabled={payingUpgrade}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13 }}
+                >
+                  {PAID_TIERS.map(t => (
+                    <option key={t} value={t}>
+                      {plans.find(p => p.tier === t)?.name || t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: 11, color: "#999", textTransform: "uppercase", display: "block", marginBottom: 4 }}>Billing</label>
+                <select
+                  value={upgradeInterval}
+                  onChange={(e) => setUpgradeInterval(e.target.value as "monthly" | "yearly")}
+                  disabled={payingUpgrade}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13 }}
+                >
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+            </div>
+
+            {quoting && (
+              <div style={{ padding: "16px 0", textAlign: "center", color: "#999", fontSize: 13 }}>
+                Calculating prorated cost...
+              </div>
+            )}
+
+            {!quoting && quote && (
+              <div style={{ background: "#fafafa", border: "1px solid #f0f0f0", borderRadius: 10, padding: 14, marginBottom: 16 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 }}>
+                  <span style={{ color: "#666" }}>New plan price</span>
+                  <span style={{ color: "#111" }}>{quote.currency === "USD" ? "$" : "₦"}{quote.new_price.toLocaleString()}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6 }}>
+                  <span style={{ color: "#666" }}>Unused credit ({quote.remaining_days} days left)</span>
+                  <span style={{ color: "#111" }}>-{quote.currency === "USD" ? "$" : "₦"}{quote.unused_credit.toLocaleString()}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 800, paddingTop: 8, borderTop: "1px solid #e8e8e8" }}>
+                  <span style={{ color: "#111" }}>Charge today</span>
+                  <span style={{ color: BC }}>{quote.currency === "USD" ? "$" : "₦"}{quote.prorated_amount.toLocaleString()}</span>
+                </div>
+              </div>
+            )}
+
+            {upgradeError && (
+              <p style={{ color: "#dc2626", fontSize: 12, marginBottom: 12 }}>{upgradeError}</p>
+            )}
+
+            <div style={{ display: "flex", gap: 10 }}>
+              <button
+                onClick={() => setShowUpgrade(false)}
+                disabled={payingUpgrade}
+                style={{
+                  flex: 1, padding: "10px", borderRadius: 8, border: "1px solid #d1d5db",
+                  background: "#fff", color: "#555", fontSize: 13, fontWeight: 600,
+                  cursor: payingUpgrade ? "not-allowed" : "pointer"
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmUpgrade}
+                disabled={payingUpgrade || quoting || !quote}
+                style={{
+                  flex: 1, padding: "10px", borderRadius: 8, border: "none",
+                  background: BC, color: "#fff", fontSize: 13, fontWeight: 700,
+                  cursor: (payingUpgrade || quoting || !quote) ? "not-allowed" : "pointer",
+                  opacity: (payingUpgrade || quoting || !quote) ? 0.6 : 1
+                }}
+              >
+                {payingUpgrade ? "Redirecting..." : "Confirm & Pay"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style jsx>{`
         @keyframes spin {
