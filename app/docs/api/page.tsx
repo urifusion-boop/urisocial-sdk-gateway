@@ -67,6 +67,57 @@ response = requests.get('https://api.urisocial.com/api/v1/content', headers=head
     },
   ];
 
+  const videoEndpoints = [
+    {
+      method: 'GET',
+      path: '/social-media/video-editing/pricing',
+      description: 'Current video-editing credit rate (credits per billable minute) — fetch this instead of hard-coding it',
+      category: 'Video Editing',
+    },
+    {
+      method: 'POST',
+      path: '/social-media/produce-video',
+      description: 'Upload a raw clip and start the full AI production pipeline — cuts, zooms, sound effects, captions, hook text',
+      category: 'Video Editing',
+    },
+    {
+      method: 'GET',
+      path: '/social-media/produce-video-job/{job_id}',
+      description: 'Poll a production job for status, progress, and output_url',
+      category: 'Video Editing',
+    },
+    {
+      method: 'POST',
+      path: '/social-media/produce-video-job/{job_id}/start-render',
+      description: 'Approve (optionally edited) AI decisions and start the final render',
+      category: 'Video Editing',
+    },
+    {
+      method: 'POST',
+      path: '/social-media/submagic-produce',
+      description: 'Upload a video to Submagic for AI captions, magic zooms, magic b-roll, and silence/bad-take removal',
+      category: 'Video Editing',
+    },
+    {
+      method: 'GET',
+      path: '/social-media/submagic-job/{job_id}',
+      description: 'Poll a Submagic job for status and output_url',
+      category: 'Video Editing',
+    },
+    {
+      method: 'POST',
+      path: '/social-media/zapcap-produce',
+      description: 'Upload a video to ZapCap for AI captions, with optional b-roll and background music',
+      category: 'Video Editing',
+    },
+    {
+      method: 'GET',
+      path: '/social-media/zapcap-job/{job_id}',
+      description: 'Poll a ZapCap job for status and output_url',
+      category: 'Video Editing',
+    },
+  ];
+
   const resourceGroups = [
     { name: 'content', description: 'Generate, fetch, list, and delete AI-generated social content (shown above)' },
     { name: 'drafts', description: 'Manage saved content drafts before publishing' },
@@ -76,7 +127,11 @@ response = requests.get('https://api.urisocial.com/api/v1/content', headers=head
     { name: 'brandProfile', description: 'Manage brand voice/profile settings used during generation' },
     { name: 'analytics', description: 'Retrieve performance analytics for published content' },
     { name: 'calendar', description: 'Content planning and scheduling calendar' },
-    { name: 'video', description: 'AI video generation' },
+    {
+      name: 'video',
+      description:
+        'Produce, caption (Submagic/ZapCap), edit, and polish video, plus the AI storyboard/Veo generation pipeline and video drafts — see Video Editing Endpoints below',
+    },
     { name: 'blog', description: 'Long-form blog content generation' },
     { name: 'autoGenerate', description: 'Automated recurring content generation' },
     { name: 'workspaces', description: 'Multi-tenant workspace management (since v2.0.0)' },
@@ -181,6 +236,61 @@ response = requests.get('https://api.urisocial.com/api/v1/content', headers=head
         <div className="space-y-5">
           {endpoints.map((endpoint, index) => (
             <Card key={index} className="border-2 border-gray-100 hover:border-pink-200 hover:shadow-lg transition-all duration-300">
+              <CardHeader className="p-6">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-3">
+                      <Badge className={`${methodColors[endpoint.method]} font-semibold text-xs px-3 py-1`}>
+                        {endpoint.method}
+                      </Badge>
+                      <code className="text-sm md:text-base font-mono text-gray-700 font-semibold">{endpoint.path}</code>
+                    </div>
+                    <CardDescription className="text-base text-gray-600 leading-relaxed">
+                      {endpoint.description}
+                    </CardDescription>
+                  </div>
+                  <Badge variant="outline" className="ml-4 border-2 text-xs font-semibold px-3 py-1">
+                    {endpoint.category}
+                  </Badge>
+                </div>
+              </CardHeader>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Video Editing Endpoints */}
+      <div className="mb-16">
+        <h2 className="text-3xl font-bold text-gray-900 mb-3">Video Editing Endpoints</h2>
+        <p className="text-base text-gray-600 mb-4 max-w-3xl">
+          The production, Submagic, and ZapCap endpoints below are shown here as the SDK's{' '}
+          <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono">client.video</code> resource calls
+          them. Uploads are sent as <code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded font-mono">multipart/form-data</code>
+          , not JSON.
+        </p>
+        <Card className="mb-6 border-2 border-pink-100 bg-pink-50/40">
+          <CardContent className="p-5">
+            <p className="text-sm text-gray-700 leading-relaxed">
+              <strong className="text-gray-900">Billing:</strong> produce-video, submagic-produce, and
+              zapcap-produce are charged{' '}
+              <code className="text-xs bg-white px-1.5 py-0.5 rounded font-mono border">
+                ceil(duration_seconds / 60) × credits_per_minute
+              </code>{' '}
+              — charged before the job is submitted for processing, and refunded automatically if the job
+              later fails (not for bad uploads). The rate is admin-configurable, not a fixed constant — always
+              read it from <code className="text-xs bg-white px-1.5 py-0.5 rounded font-mono border">GET /social-media/video-editing/pricing</code>{' '}
+              rather than hard-coding it. Every produce response includes a{' '}
+              <code className="text-xs bg-white px-1.5 py-0.5 rounded font-mono border">billing</code> object with
+              the exact charge.
+            </p>
+          </CardContent>
+        </Card>
+        <div className="space-y-5">
+          {videoEndpoints.map((endpoint, index) => (
+            <Card
+              key={index}
+              className="border-2 border-gray-100 hover:border-pink-200 hover:shadow-lg transition-all duration-300"
+            >
               <CardHeader className="p-6">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">

@@ -5,8 +5,18 @@ import { Sparkles, Plus, Bug, Zap, Shield } from 'lucide-react';
 export default function ChangelogPage() {
   const releases = [
     {
-      version: '3.1.0',
+      version: '3.2.0',
       isNew: true,
+      changes: [
+        { type: 'feature', text: 'Video Editing: client.video.produceVideo() — full AI production pipeline (cuts, zooms, sound effects, captions, hook text), billed per minute of video and refunded automatically on job failure' },
+        { type: 'feature', text: 'Video Editing: client.video.submagicProduce() and client.video.zapcapProduce() — AI captioning pipelines with magic zooms, b-roll, and background music' },
+        { type: 'feature', text: 'client.video.getPricing() — the video-editing credit rate is admin-configurable server-side, not a fixed constant' },
+        { type: 'fix', text: 'client.video methods now send real multipart file uploads and correct field names matching the actual backend endpoints (previously sent JSON shapes the API never accepted)' },
+        { type: 'fix', text: 'Python SDK: added real multipart/form-data upload support (brandProfile.upload_logo() and friends previously raised NotImplementedError)' },
+      ],
+    },
+    {
+      version: '3.1.0',
       changes: [
         { type: 'feature', text: 'Multi-tenant end-user support: setEndUserId() isolates brand profiles per end-user for SaaS platforms built on URI Social' },
         { type: 'feature', text: 'Agency resource for multi-brand agency management' },
