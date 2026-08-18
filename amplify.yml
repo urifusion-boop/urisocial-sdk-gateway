@@ -1,0 +1,39 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "branch=${AWS_BRANCH:-unknown} app=${AWS_APP_ID:-unknown} commit=${AWS_COMMIT_ID:-unknown}"
+        - echo "api=${NEXT_PUBLIC_API_URL:-UNSET}"
+        - nvm use 22 || nvm install 22
+        - node -v
+        - test -n "$NEXT_PUBLIC_API_URL" || { echo "FATAL NEXT_PUBLIC_API_URL is not set on this app"; exit 1; }
+
+        - npm ci
+    build:
+      commands:
+        - npm run build
+        - |
+          test -f out/index.html || {
+            echo "FATAL out/index.html missing. Is the export output mode still set in next.config.ts?";
+            exit 1;
+          }
+        - echo "exported $(find out -name '*.html' | wc -l | tr -d ' ') HTML files"
+  artifacts:
+    baseDirectory: out
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
+
+customHeaders:
+  - pattern: '**'
+    headers:
+      - key: 'X-Content-Type-Options'
+        value: 'nosniff'
+      - key: 'X-Frame-Options'
+        value: 'SAMEORIGIN'
+      - key: 'Referrer-Policy'
+        value: 'strict-origin-when-cross-origin'
